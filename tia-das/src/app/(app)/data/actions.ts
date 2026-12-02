@@ -85,7 +85,7 @@ export async function restoreRecord(moduleKey: string, id: string) {
   );
 }
 
-/** Verify or reject a record (super_admin / admin only; enforced in DB too). */
+/** Verify or reject a record (Tourism Administrator only; enforced in DB too). */
 export async function setVerification(
   moduleKey: string,
   id: string,
@@ -97,7 +97,7 @@ export async function setVerification(
   const back = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : `/data/${moduleKey}`;
   const sep = back.includes("?") ? "&" : "?";
   if (!mod || !mod.hasVerification || !UUID_RE.test(id)) return;
-  const admin = await checkAdmin(["super_admin", "admin"]);
+  const admin = await checkAdmin(["admin"]);
   if (typeof admin === "string") redirect(`${back}${sep}error=${encodeURIComponent(admin)}`);
 
   const note = String(form.get("note") ?? "").trim().slice(0, 500) || null;

@@ -38,7 +38,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
     return {
       error:
         profile?.status === "pending"
-          ? "Your account is awaiting activation by a super administrator."
+          ? "Your account is awaiting activation by a Tourism Administrator."
           : "Your account is not active. Contact the system administrator.",
       email,
     };

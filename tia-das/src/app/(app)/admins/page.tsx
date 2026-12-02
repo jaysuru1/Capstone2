@@ -11,7 +11,7 @@ import { updateAdminAccessAction } from "./actions";
 export const metadata: Metadata = { title: "Administrator Management" };
 
 export default async function AdminsPage() {
-  const me = await requireAdmin(["super_admin"]);
+  const me = await requireAdmin(["admin"]);
   const supabase = await createClient();
   const [{ data: admins }, { data: roles }] = await Promise.all([
     supabase.from("admin_profiles").select("id, email, full_name, position, role_code, status, last_login_at, created_at").order("status").order("full_name"),
@@ -94,7 +94,7 @@ export default async function AdminsPage() {
               ))}
             </tbody>
           </Table>
-          <p className="mt-2 text-xs text-slate-500">All roles can view dashboards, analytics, forecasts and reports. Audit logs are visible to administrators and super administrators.</p>
+          <p className="mt-2 text-xs text-slate-500">All roles can view dashboards, analytics, forecasts and reports. Audit logs are visible to Tourism Administrators.</p>
         </Card>
       </div>
     </>

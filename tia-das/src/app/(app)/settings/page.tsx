@@ -47,7 +47,7 @@ export default async function SettingsPage() {
             <div className="flex justify-between"><dt>Time zone</dt><dd>Asia/Manila</dd></div>
           </dl>
         </Card>
-        {me.role === "super_admin" && (
+        {me.role === "admin" && (
           <Card title="Demonstration data" subtitle={`${num(demoTotal)} active demonstration records`}>
             <p className="mb-3 text-sm text-slate-600">
               Demonstration records are synthetic sample data, clearly labelled in every screen and export. Archive them before the system is used for official monitoring. Archived records stay in the database (for audit) but are excluded from analytics.

@@ -46,7 +46,7 @@ export async function changePasswordAction(_prev: SettingsState, form: FormData)
 const DEMO_TABLES = ["tourist_arrivals", "economic_records", "social_records", "environmental_records", "governance_indicators"];
 
 export async function archiveDemoDataAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
-  const me = await checkAdmin(["super_admin"]);
+  const me = await checkAdmin(["admin"]);
   if (typeof me === "string") return { error: me };
   if (String(form.get("confirm") ?? "") !== "ARCHIVE DEMO DATA") return { error: "Type ARCHIVE DEMO DATA to confirm." };
   const supabase = await createClient();

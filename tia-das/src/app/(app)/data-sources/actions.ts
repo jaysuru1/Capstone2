@@ -14,7 +14,7 @@ const UUID_RE = /^[0-9a-f-]{36}$/i;
 const TYPES = ["manual", "subsystem", "survey", "government_agency", "other"];
 
 export async function createSourceAction(_prev: SourceState, form: FormData): Promise<SourceState> {
-  const admin = await checkAdmin(["super_admin", "admin"]);
+  const admin = await checkAdmin(["admin"]);
   if (typeof admin === "string") return { error: admin };
   const code = String(form.get("code") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
@@ -40,7 +40,7 @@ export async function createSourceAction(_prev: SourceState, form: FormData): Pr
 
 export async function toggleSourceAction(id: string, active: boolean) {
   if (!UUID_RE.test(id)) return;
-  const admin = await checkAdmin(["super_admin", "admin"]);
+  const admin = await checkAdmin(["admin"]);
   if (typeof admin === "string") return;
   const supabase = await createClient();
   await supabase.from("data_sources").update({ is_active: active }).eq("id", id);
@@ -49,7 +49,7 @@ export async function toggleSourceAction(id: string, active: boolean) {
 
 export async function generateKeyAction(id: string): Promise<KeyState> {
   if (!UUID_RE.test(id)) return { error: "Invalid source." };
-  const admin = await checkAdmin(["super_admin", "admin"]);
+  const admin = await checkAdmin(["admin"]);
   if (typeof admin === "string") return { error: admin };
   const { key, hash, prefix } = generateApiKey();
   const supabase = await createClient();
@@ -65,7 +65,7 @@ export async function generateKeyAction(id: string): Promise<KeyState> {
 
 export async function revokeKeyAction(id: string) {
   if (!UUID_RE.test(id)) return;
-  const admin = await checkAdmin(["super_admin", "admin"]);
+  const admin = await checkAdmin(["admin"]);
   if (typeof admin === "string") return;
   const supabase = await createClient();
   await supabase.from("data_sources").update({ api_key_hash: null, api_key_prefix: null, api_key_created_at: null }).eq("id", id);

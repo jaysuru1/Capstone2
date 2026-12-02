@@ -56,11 +56,12 @@ export type ModuleDef = {
   /** Text columns searched by the search box */
   searchFields: string[];
   /** Which roles may create/edit (DB policies enforce the same) */
-  writeRoles: ("super_admin" | "admin" | "encoder")[];
+  writeRoles: ("admin" | "encoder")[];
   fields: FieldDef[];
 };
 
-const WRITE_ALL: ModuleDef["writeRoles"] = ["super_admin", "admin", "encoder"];
+/** Tourism records: only Data Encoders add or edit. */
+const WRITE_ALL: ModuleDef["writeRoles"] = ["encoder"];
 
 export const MODULES: Record<ModuleKey, ModuleDef> = {
   arrivals: {
@@ -249,7 +250,7 @@ export const MODULES: Record<ModuleKey, ModuleDef> = {
     hasVerification: false,
     hasDestination: false,
     searchFields: ["name", "barangay", "description"],
-    writeRoles: ["super_admin", "admin"],
+    writeRoles: ["admin"],
     fields: [
       { name: "name", label: "Name", type: "text", required: true, maxLength: 150, list: true },
       { name: "slug", label: "Code (slug)", type: "text", required: true, maxLength: 60, list: true, help: "Lowercase letters, numbers and dashes. Used by subsystems in the ingest API.", placeholder: "bagasbas-beach" },

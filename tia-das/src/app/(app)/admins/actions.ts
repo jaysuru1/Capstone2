@@ -9,13 +9,13 @@ import { EMAIL_RE, passwordError } from "@/lib/validation";
 import type { RoleCode } from "@/lib/roles";
 
 export type AdminFormState = { error?: string; ok?: string };
-const ROLES: RoleCode[] = ["super_admin", "admin", "encoder", "viewer"];
+const ROLES: RoleCode[] = ["admin", "encoder", "viewer"];
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 /** Creates an auth account (service key, server-only) then sets role/status
- *  with the super admin's own session so the change is audited under them. */
+ *  with the administrator's own session so the change is audited under them. */
 export async function createAdminAccountAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
-  const me = await checkAdmin(["super_admin"]);
+  const me = await checkAdmin(["admin"]);
   if (typeof me === "string") return { error: me };
 
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -62,7 +62,7 @@ export async function createAdminAccountAction(_prev: AdminFormState, form: Form
 
 export async function updateAdminAccessAction(id: string, form: FormData) {
   if (!UUID_RE.test(id)) return;
-  const me = await checkAdmin(["super_admin"]);
+  const me = await checkAdmin(["admin"]);
   if (typeof me === "string" || me.id === id) return;
   const role = String(form.get("role") ?? "") as RoleCode;
   const status = String(form.get("status") ?? "");
@@ -74,7 +74,7 @@ export async function updateAdminAccessAction(id: string, form: FormData) {
 
 export async function resetPasswordAction(id: string, _prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   if (!UUID_RE.test(id)) return { error: "Invalid account." };
-  const me = await checkAdmin(["super_admin"]);
+  const me = await checkAdmin(["admin"]);
   if (typeof me === "string") return { error: me };
   const password = String(form.get("password") ?? "");
   const pwErr = passwordError(password);
@@ -88,7 +88,7 @@ export async function resetPasswordAction(id: string, _prev: AdminFormState, for
   const { error } = await service.auth.admin.updateUserById(id, { password });
   if (error) return { error: error.message };
   const supabase = await createClient();
-  await logEvent(supabase, "password_changed", "admin_profiles", id, { by: "super_admin_reset" });
+  await logEvent(supabase, "password_changed", "admin_profiles", id, { by: "administrator_reset" });
   return { ok: "Password reset. Share it with the user securely and ask them to change it after signing in." };
 }
 
@@ -96,7 +96,7 @@ export async function resetPasswordAction(id: string, _prev: AdminFormState, for
  *  All checks are repeated in the database (public.delete_admin_account). */
 export async function deleteAdminAccountAction(id: string, email: string, _prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   if (!UUID_RE.test(id)) return { error: "Invalid account." };
-  const me = await checkAdmin(["super_admin"]);
+  const me = await checkAdmin(["admin"]);
   if (typeof me === "string") return { error: me };
   if (me.id === id) return { error: "You cannot delete your own account." };
 

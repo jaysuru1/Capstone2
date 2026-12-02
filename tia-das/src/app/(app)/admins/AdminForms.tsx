@@ -30,8 +30,7 @@ export function CreateAdminForm() {
         <select id="a-role" name="role" required defaultValue="encoder" className={input}>
           <option value="viewer">Viewer / Analyst — read only</option>
           <option value="encoder">Data Encoder — add/edit records</option>
-          <option value="admin">Tourism Administrator — verify, manage sources</option>
-          <option value="super_admin">Super Administrator — full access</option>
+          <option value="admin">Tourism Administrator — verify records, manage accounts</option>
         </select>
       </div>
       <div>

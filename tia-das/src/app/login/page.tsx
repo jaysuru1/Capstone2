@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const nextParam = typeof sp.next === "string" ? sp.next : "/dashboard";
   const notice =
     sp.reason === "inactive"
-      ? "Your account is not active. Sign in again after a super administrator activates it."
+      ? "Your account is not active. Sign in again after a Tourism Administrator activates it."
       : undefined;
 
   return (
@@ -50,7 +50,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="mb-6 mt-1 text-sm text-slate-600">Authorized MTCAO personnel only. All access is logged.</p>
           <LoginForm next={nextParam} notice={notice} />
           <p className="mt-8 text-xs text-slate-500">
-            Accounts are created by a super administrator. Forgot your password? Ask a super administrator to reset it.
+            Accounts are created by a Tourism Administrator. Forgot your password? Ask a Tourism Administrator to reset it.
           </p>
         </div>
       </div>

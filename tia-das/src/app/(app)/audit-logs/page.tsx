@@ -21,7 +21,7 @@ const ENTITIES = [
 ];
 
 export default async function AuditLogsPage({ searchParams }: PageProps<"/audit-logs">) {
-  await requireAdmin(["super_admin", "admin"]);
+  await requireAdmin(["admin"]);
   const sp = await searchParams;
   const action = one(sp.action);
   const entity = one(sp.entity);
