@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { RoleCode } from "@/lib/roles";
+import { normalizeRole, type RoleCode } from "@/lib/roles";
 
 export type CurrentAdmin = {
   id: string;
@@ -29,7 +29,7 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
     email: data.email,
     fullName: data.full_name || data.email,
     position: data.position,
-    role: data.role_code as RoleCode,
+    role: normalizeRole(data.role_code),
     status: data.status,
   };
 });

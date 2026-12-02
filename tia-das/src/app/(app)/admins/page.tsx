@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABELS, type RoleCode } from "@/lib/roles";
+import { ROLE_LABELS, normalizeRole } from "@/lib/roles";
 import { dateTime } from "@/lib/format";
 import { Badge, Card, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/ui";
 import { CreateAdminForm, DeleteAccountForm, ResetPasswordForm } from "./AdminForms";
@@ -43,7 +43,7 @@ export default async function AdminsPage() {
                   <p className="font-medium text-slate-800">{a.full_name || "—"} {a.id === me.id && <Badge tone="teal">you</Badge>}</p>
                   <p className="text-xs text-slate-500">{a.email}{a.position ? ` · ${a.position}` : ""}</p>
                 </td>
-                <td className={td}>{ROLE_LABELS[a.role_code as RoleCode]}</td>
+                <td className={td}>{ROLE_LABELS[normalizeRole(a.role_code)]}</td>
                 <td className={td}><StatusBadge value={a.status} /></td>
                 <td className={td + " text-xs"}>{dateTime(a.last_login_at)}</td>
                 <td className={td}>
@@ -51,7 +51,7 @@ export default async function AdminsPage() {
                     <span className="text-xs text-slate-500">You cannot change your own access.</span>
                   ) : (
                     <form action={updateAdminAccessAction.bind(null, a.id)} className="flex flex-wrap items-center gap-1.5">
-                      <select name="role" defaultValue={a.role_code} aria-label={`Role for ${a.email}`} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs">
+                      <select name="role" defaultValue={normalizeRole(a.role_code)} aria-label={`Role for ${a.email}`} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs">
                         {(roles ?? []).map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
                       </select>
                       <select name="status" defaultValue={a.status} aria-label={`Status for ${a.email}`} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs">

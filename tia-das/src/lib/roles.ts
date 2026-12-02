@@ -14,3 +14,11 @@ export const canWrite = (r: RoleCode) => r === "encoder";
 export const canVerify = (r: RoleCode) => r === "admin";
 /** Tourism Administrators manage accounts, data sources and settings. */
 export const canManageAdmins = (r: RoleCode) => r === "admin";
+
+/** Old databases may still store "super_admin" (before migration 6).
+ *  Treat it as Tourism Administrator so the account keeps full access. */
+export function normalizeRole(code: string | null | undefined): RoleCode {
+  if (code === "super_admin" || code === "admin") return "admin";
+  if (code === "encoder") return "encoder";
+  return "viewer";
+}
