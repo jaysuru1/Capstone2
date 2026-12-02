@@ -11,6 +11,14 @@
 -- It covers the two previous calendar years up to yesterday.
 -- =====================================================================
 
+-- Run only once: stop with a clear message if demo data is already loaded.
+do $$
+begin
+  if exists (select 1 from public.tourist_arrivals where is_demo and archived_at is null) then
+    raise exception 'Demonstration data is already loaded. Nothing was changed. (To reload it, first archive the current demo data in Settings > Demonstration data.)';
+  end if;
+end $$;
+
 select setseed(0.2026);
 
 -- Sample carrying capacities (demonstration values only)
