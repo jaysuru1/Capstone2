@@ -97,11 +97,37 @@ STRICT RULES:
 
 export class AiNotConfiguredError extends Error {}
 
-export async function generateTourismAnalysis(input: AiInput): Promise<{ output: AiOutput; model: string }> {
-  const { apiKey, model } = geminiConfig();
-  if (!apiKey) throw new AiNotConfiguredError("GEMINI_API_KEY is not configured on the server.");
+/** Used when the configured model is overloaded or unavailable. */
+const FALLBACK_MODEL = "gemini-3.7-flash";
 
-  const ai = new GoogleGenAI({ apiKey });
+/** Errors worth retrying: overload, rate limit, temporary outage, timeout. */
+function isTemporary(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  const status = (err as { status?: number } | null)?.status;
+  return (
+    status === 429 || status === 500 || status === 503 || status === 504 ||
+    /\b(429|500|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|timed? ?out|aborted/i.test(msg)
+  );
+}
+
+/** Turns raw SDK errors (often JSON) into a short message for administrators. */
+function friendlyAiError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/high demand|overloaded|UNAVAILABLE|\b503\b/i.test(msg))
+    return "The Gemini AI service is busy right now. Please wait a minute and click Generate analysis again.";
+  if (/RESOURCE_EXHAUSTED|quota|\b429\b/i.test(msg))
+    return "The Gemini API quota or rate limit was reached. Wait a few minutes, or check the API key's usage limits in Google AI Studio.";
+  if (/API key|PERMISSION_DENIED|UNAUTHENTICATED|\b40[13]\b/i.test(msg))
+    return "The Gemini API key was rejected. Check GEMINI_API_KEY in the Vercel environment variables.";
+  if (/not found|NOT_FOUND|\b404\b/i.test(msg))
+    return "The configured Gemini model was not found. Check GEMINI_MODEL in the environment variables.";
+  if (/timed? ?out|aborted/i.test(msg)) return "The AI service took too long to respond. Please try again.";
+  return msg.length > 200 ? msg.slice(0, 200) + "…" : msg;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function callModel(ai: GoogleGenAI, model: string, input: AiInput): Promise<AiOutput> {
   const response = await ai.models.generateContent({
     model,
     contents: [
@@ -115,7 +141,7 @@ export async function generateTourismAnalysis(input: AiInput): Promise<{ output:
       temperature: 0.2,
       responseMimeType: "application/json",
       responseJsonSchema: RESPONSE_SCHEMA,
-      abortSignal: AbortSignal.timeout(90_000),
+      abortSignal: AbortSignal.timeout(60_000),
     },
   });
 
@@ -129,5 +155,34 @@ export async function generateTourismAnalysis(input: AiInput): Promise<{ output:
   }
   const result = AiOutputSchema.safeParse(parsed);
   if (!result.success) throw new Error("The AI response did not match the expected structure. Please try again.");
-  return { output: result.data, model };
+  return result.data;
+}
+
+/**
+ * Calls Gemini with automatic recovery from temporary overloads:
+ * configured model → retry once after a short pause → fallback model.
+ */
+export async function generateTourismAnalysis(input: AiInput): Promise<{ output: AiOutput; model: string }> {
+  const { apiKey, model } = geminiConfig();
+  if (!apiKey) throw new AiNotConfiguredError("GEMINI_API_KEY is not configured on the server.");
+
+  const ai = new GoogleGenAI({ apiKey });
+  const attempts: { model: string; delayMs: number }[] = [
+    { model, delayMs: 0 },
+    { model, delayMs: 3_000 },
+  ];
+  if (model !== FALLBACK_MODEL) attempts.push({ model: FALLBACK_MODEL, delayMs: 1_000 });
+
+  let lastError: unknown = null;
+  for (const a of attempts) {
+    if (a.delayMs) await sleep(a.delayMs);
+    try {
+      return { output: await callModel(ai, a.model, input), model: a.model };
+    } catch (err) {
+      lastError = err;
+      if (!isTemporary(err)) break; // bad key, bad schema, etc. — retrying won't help
+      console.warn(`[gemini] ${a.model} temporarily unavailable, retrying…`, err instanceof Error ? err.message : err);
+    }
+  }
+  throw new Error(friendlyAiError(lastError));
 }

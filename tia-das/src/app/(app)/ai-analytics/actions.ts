@@ -42,7 +42,7 @@ export async function generateAiAnalysisAction(query: string) {
     failure =
       e instanceof AiNotConfiguredError
         ? "AI analysis is not configured. Set GEMINI_API_KEY on the server (see README)."
-        : `AI analysis failed: ${e instanceof Error ? e.message : "unknown error"}`;
+        : `AI analysis failed. ${e instanceof Error ? e.message : "Unknown error."}`;
     await logEvent(supabase, "ai_analysis_failed", "ai_insights", null, { period_start: period.start, period_end: period.end, error: failure.slice(0, 300) });
   }
   revalidatePath("/ai-analytics");
