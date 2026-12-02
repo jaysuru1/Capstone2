@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "tia-das", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "tia-das", "run", "dev"], "port": 3000 }
+  ]
+}

@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* TIA-DAS palette: deep navy (primary), sky blue (secondary), teal (accent) */
+  --color-navy-950: #061a33;
+  --color-navy-900: #0b2545;
+  --color-navy-800: #13315c;
+  --color-navy-700: #1d4273;
+  --color-navy-600: #2a5592;
+  --color-sky-brand: #38bdf8;
+  --color-teal-brand: #0d9488;
+  --color-surface: #f4f6f9;
+}
+
+:root {
+  --chart-1: #13315c; /* navy */
+  --chart-2: #0d9488; /* teal */
+  --chart-3: #38bdf8; /* sky */
+  --chart-4: #d97706; /* amber */
+  --chart-5: #7c3aed; /* violet */
+  --chart-6: #dc2626; /* red */
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-surface);
+  color: #0f172a;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* Printable reports */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .print-avoid {
+    break-inside: avoid;
+  }
+  .shadow-sm,
+  .shadow {
+    box-shadow: none !important;
+  }
+}
