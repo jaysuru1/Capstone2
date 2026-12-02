@@ -91,3 +91,31 @@ export async function resetPasswordAction(id: string, _prev: AdminFormState, for
   await logEvent(supabase, "password_changed", "admin_profiles", id, { by: "super_admin_reset" });
   return { ok: "Password reset. Share it with the user securely and ask them to change it after signing in." };
 }
+
+/** Permanently deletes an INACTIVE or PENDING administrator account.
+ *  All checks are repeated in the database (public.delete_admin_account). */
+export async function deleteAdminAccountAction(id: string, email: string, _prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  if (!UUID_RE.test(id)) return { error: "Invalid account." };
+  const me = await checkAdmin(["super_admin"]);
+  if (typeof me === "string") return { error: me };
+  if (me.id === id) return { error: "You cannot delete your own account." };
+
+  const typed = String(form.get("confirm") ?? "").trim().toLowerCase();
+  if (typed !== email.toLowerCase()) return { error: "Type the account's email address exactly to confirm." };
+
+  const supabase = await createClient();
+  const { data: target } = await supabase.from("admin_profiles").select("status").eq("id", id).maybeSingle();
+  if (!target) return { error: "Account not found. It may already have been deleted." };
+  if (target.status === "active") return { error: "Set this account to Inactive first. Only inactive or pending accounts can be deleted." };
+
+  const { error } = await supabase.rpc("delete_admin_account", { p_id: id });
+  if (error) {
+    return {
+      error: /function .*delete_admin_account|could not find the function/i.test(error.message)
+        ? "Account deletion is not set up in the database yet. Run migration 20261203000005_delete_accounts.sql in Supabase."
+        : error.message,
+    };
+  }
+  revalidatePath("/admins");
+  return { ok: `The account ${email} was deleted. Their records and audit history are kept.` };
+}

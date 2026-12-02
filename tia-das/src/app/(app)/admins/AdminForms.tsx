@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { KeyRound, Loader2, UserPlus } from "lucide-react";
+import { KeyRound, Loader2, Trash2, UserPlus } from "lucide-react";
 import { Alert, btn, input, label } from "@/components/ui";
-import { createAdminAccountAction, resetPasswordAction, type AdminFormState } from "./actions";
+import { createAdminAccountAction, deleteAdminAccountAction, resetPasswordAction, type AdminFormState } from "./actions";
 
 const PW_HELP = "At least 12 characters with uppercase, lowercase, a number and a symbol.";
 
@@ -66,6 +66,32 @@ export function ResetPasswordForm({ id }: { id: string }) {
         <input id={`pw-${id}`} name="password" type="password" required minLength={12} autoComplete="new-password" className={input} />
         <p className="text-[11px] text-slate-500">{PW_HELP}</p>
         <button className={btn.primary + " w-full"} disabled={pending} type="submit">Set password</button>
+      </form>
+    </details>
+  );
+}
+
+export function DeleteAccountForm({ id, email, name }: { id: string; email: string; name: string }) {
+  const [state, action, pending] = useActionState<AdminFormState, FormData>(deleteAdminAccountAction.bind(null, id, email), {});
+  return (
+    <details className="relative">
+      <summary className={btn.small + " cursor-pointer list-none border-red-200 text-red-700 hover:bg-red-50"}>
+        <Trash2 className="h-3.5 w-3.5" /> Delete
+      </summary>
+      <form action={action} className="absolute right-0 z-20 mt-1 w-80 space-y-2 rounded-lg border border-red-200 bg-white p-3 shadow-lg">
+        {state.error && <p className="text-xs text-red-600">{state.error}</p>}
+        {state.ok && <p className="text-xs text-emerald-700">{state.ok}</p>}
+        <p className="text-xs text-slate-700">
+          Permanently delete <span className="font-semibold">{name || email}</span>? They will no longer be able to sign in.
+          Records they entered and the audit log are kept. This cannot be undone.
+        </p>
+        <label className="block text-xs font-medium text-slate-700" htmlFor={`del-${id}`}>
+          Type <span className="font-mono">{email}</span> to confirm
+        </label>
+        <input id={`del-${id}`} name="confirm" required autoComplete="off" className={input} />
+        <button className={btn.danger + " w-full"} disabled={pending} type="submit">
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Delete account
+        </button>
       </form>
     </details>
   );

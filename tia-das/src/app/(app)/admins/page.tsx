@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, type RoleCode } from "@/lib/roles";
 import { dateTime } from "@/lib/format";
 import { Badge, Card, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/ui";
-import { CreateAdminForm, ResetPasswordForm } from "./AdminForms";
+import { CreateAdminForm, DeleteAccountForm, ResetPasswordForm } from "./AdminForms";
 import { updateAdminAccessAction } from "./actions";
 
 export const metadata: Metadata = { title: "Administrator Management" };
@@ -23,7 +23,7 @@ export default async function AdminsPage() {
     <>
       <PageHeader
         title="Administrator Management"
-        description="Accounts of authorized MTCAO personnel, their roles and account status. Role changes are enforced by the database and recorded in the audit log."
+        description="Accounts of authorized MTCAO personnel, their roles and account status. Role changes are enforced by the database and recorded in the audit log. To remove an employee, set their status to Inactive, then use Delete."
       />
       {pending > 0 && (
         <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -67,6 +67,7 @@ export default async function AdminsPage() {
                   <div className="flex gap-1.5">
                     <Link href={`/audit-logs?actor_id=${a.id}`} className={btn.small}>Activity</Link>
                     {a.id !== me.id && <ResetPasswordForm id={a.id} />}
+                    {a.id !== me.id && a.status !== "active" && <DeleteAccountForm id={a.id} email={a.email} name={a.full_name} />}
                   </div>
                 </td>
               </tr>

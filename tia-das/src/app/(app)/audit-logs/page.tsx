@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Audit Logs" };
 const PAGE_SIZE = 40;
 const ACTIONS = [
   "login", "logout", "login_denied", "create", "update", "archive", "restore", "verify", "reject",
-  "admin_access_change", "admin_account_created", "password_changed", "report_generated", "report_exported",
+  "admin_access_change", "admin_account_created", "admin_account_deleted", "password_changed", "report_generated", "report_exported",
   "ai_analysis_generated", "ai_analysis_failed", "forecast_saved", "api_key_generated", "api_key_revoked", "demo_data_archived",
 ];
 const ENTITIES = [
