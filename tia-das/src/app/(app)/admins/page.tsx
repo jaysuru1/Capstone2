@@ -82,7 +82,7 @@ export default async function AdminsPage() {
         </Card>
         <Card title="Roles and permissions">
           <Table>
-            <thead><tr><th className={th}>Role</th><th className={th}>Add/edit</th><th className={th}>Verify</th><th className={th}>Admins</th></tr></thead>
+            <thead><tr><th className={th}>Role</th><th className={th}>Add/edit</th><th className={th}>Verify</th><th className={th}>Accounts</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(roles ?? []).map((r) => (
                 <tr key={r.code}>
