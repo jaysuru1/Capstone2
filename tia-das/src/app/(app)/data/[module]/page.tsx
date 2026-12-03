@@ -206,7 +206,6 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                       {cell(f, r)}
                       {i === 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
-                          {Boolean(r.is_demo) && <Badge tone="amber">Demo</Badge>}
                           {Boolean(r.archived_at) && <Badge tone="slate">Archived: {String(r.archive_reason ?? "")}</Badge>}
                         </div>
                       )}

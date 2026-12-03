@@ -7,7 +7,7 @@ import { getModule } from "@/lib/modules/definitions";
 import { getDestinationOptions, getSourceOptions } from "@/lib/lookups";
 import { todayManila } from "@/lib/period";
 import { dateTime } from "@/lib/format";
-import { Alert, Badge, Card, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, Card, PageHeader, StatusBadge } from "@/components/ui";
 import { RecordForm } from "@/components/records/RecordForm";
 import { saveRecord } from "../../actions";
 
@@ -32,7 +32,6 @@ export default async function EditRecordPage({ params }: PageProps<"/data/[modul
         description={
           <span className="flex flex-wrap items-center gap-2">
             {mod.hasVerification && <StatusBadge value={row.verification_status} />}
-            {row.is_demo && <Badge tone="amber">Demonstration data</Badge>}
             <span className="text-xs text-slate-500">
               Created {dateTime(row.created_at)} · Last updated {dateTime(row.updated_at)}
             </span>

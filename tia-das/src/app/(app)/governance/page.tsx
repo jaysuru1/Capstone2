@@ -148,7 +148,7 @@ export default async function GovernancePage({ searchParams }: PageProps<"/gover
                     <tbody className="divide-y divide-slate-100">
                       {rows.map((r) => (
                         <tr key={String(r.id)}>
-                          <td className={td}>{formatDate(String(r[q.date]))}{Boolean(r.is_demo) && <> <Badge tone="amber">Demo</Badge></>}</td>
+                          <td className={td}>{formatDate(String(r[q.date]))}</td>
                           <td className={td}>{(r.destination as { name: string } | null)?.name ?? "Municipality-wide"}</td>
                           <td className={td}>{q.describe(r)}</td>
                           <td className={td + " text-xs"}>{(r.source as { name: string } | null)?.name ?? "—"}</td>

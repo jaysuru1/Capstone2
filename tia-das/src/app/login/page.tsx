@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-brand">CONNECT-DAET.ph</p>
             <p className="mt-1 text-xl font-semibold text-navy-900">TIA-DAS</p>
           </div>
-          <h2 className="text-2xl font-semibold text-navy-900">Administrator sign in</h2>
+          <h2 className="text-2xl font-semibold text-navy-900">Sign in</h2>
           <p className="mb-6 mt-1 text-sm text-slate-600">Authorized MTCAO personnel only. All access is logged.</p>
           <LoginForm next={nextParam} notice={notice} />
           <p className="mt-8 text-xs text-slate-500">
