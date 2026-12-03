@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { Alert, btn, input, label } from "@/components/ui";
-import { archiveDemoDataAction, changePasswordAction, updateProfileAction, type SettingsState } from "./actions";
+import { archiveDemoDataAction, restoreDemoDataAction, changePasswordAction, updateProfileAction, type SettingsState } from "./actions";
 
 function Msg({ s }: { s: SettingsState }) {
   return (
@@ -65,6 +65,20 @@ export function DemoDataForm() {
         <input id="confirm-demo" name="confirm" required className={input} autoComplete="off" />
       </div>
       <button className={btn.danger} disabled={pending}>{pending && <Loader2 className="h-4 w-4 animate-spin" />} Archive all demonstration data</button>
+    </form>
+  );
+}
+
+export function RestoreDemoDataForm() {
+  const [s, action, pending] = useActionState<SettingsState, FormData>(restoreDemoDataAction, {});
+  return (
+    <form action={action} className="space-y-3">
+      <Msg s={s} />
+      <div>
+        <label className={label} htmlFor="confirm-restore-demo">Type <code>RESTORE DEMO DATA</code> to confirm</label>
+        <input id="confirm-restore-demo" name="confirm" required className={input} autoComplete="off" />
+      </div>
+      <button className={btn.primary} disabled={pending}>{pending && <Loader2 className="h-4 w-4 animate-spin" />} Restore all demonstration data</button>
     </form>
   );
 }

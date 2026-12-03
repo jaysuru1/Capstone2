@@ -65,3 +65,23 @@ export async function archiveDemoDataAction(_prev: SettingsState, form: FormData
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return { ok: `${total.toLocaleString()} demonstration records archived. They remain in the database for audit but are excluded from all analytics.` };
 }
+
+export async function restoreDemoDataAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const me = await checkAdmin(["admin"]);
+  if (typeof me === "string") return { error: me };
+  if (String(form.get("confirm") ?? "") !== "RESTORE DEMO DATA") return { error: "Type RESTORE DEMO DATA to confirm." };
+  const supabase = await createClient();
+  let total = 0;
+  for (const t of DEMO_TABLES) {
+    // Each restored record is written to the audit log by the database trigger.
+    const { count, error } = await supabase
+      .from(t)
+      .update({ archived_at: null, archive_reason: null }, { count: "exact" })
+      .eq("is_demo", true)
+      .not("archived_at", "is", null);
+    if (error) return { error: `${t}: ${error.message}` };
+    total += count ?? 0;
+  }
+  revalidatePath("/", "layout");
+  return { ok: `${total.toLocaleString()} demonstration records restored. They are included in analytics again.` };
+}
