@@ -9,7 +9,7 @@ import { AiOutputSchema } from "@/lib/ai/gemini";
 import { geminiConfig } from "@/lib/env";
 import { dateTime } from "@/lib/format";
 import { one } from "@/lib/lookups";
-import { Alert, Badge, Card, DemoBanner, EmptyState, PageHeader, Table, btn, td, th } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, Table, btn, td, th } from "@/components/ui";
 import { PeriodFilter } from "@/components/PeriodFilter";
 import { InsightList } from "@/components/InsightList";
 import { AiAnalysisView } from "@/components/AiAnalysisView";
@@ -56,7 +56,6 @@ export default async function AiAnalyticsPage({ searchParams }: PageProps<"/ai-a
             Set <code>GEMINI_API_KEY</code> in the server environment to enable AI analysis. Rule-based insights below remain available.
           </Alert>
         )}
-        <DemoBanner count={analytics.snap.demoRecords} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">

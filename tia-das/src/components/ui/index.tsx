@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, Info, XCircle, FlaskConical } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -147,19 +147,6 @@ export function Alert({
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={title ? "mt-0.5" : ""}>{children}</div>}
       </div>
-    </div>
-  );
-}
-
-export function DemoBanner({ count }: { count: number }) {
-  if (!count) return null;
-  return (
-    <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-      <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <p>
-        <strong>Demonstration data included.</strong> {count.toLocaleString()} record(s) in this view are synthetic
-        sample data, not official statistics of the Municipality of Daet. Archive them in Settings before official use.
-      </p>
     </div>
   );
 }

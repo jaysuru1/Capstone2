@@ -9,7 +9,7 @@ import { getPeriodAnalytics } from "@/lib/analytics";
 import { MODULES } from "@/lib/modules/definitions";
 import { dateTime, humanize, num } from "@/lib/format";
 import { one } from "@/lib/lookups";
-import { Alert, Badge, Card, DemoBanner, EmptyState, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/ui";
 import { KpiCard } from "@/components/KpiCard";
 import { PeriodFilter } from "@/components/PeriodFilter";
 import { RowActions } from "@/components/records/RowActions";
@@ -88,7 +88,6 @@ export default async function GovernancePage({ searchParams }: PageProps<"/gover
       <div className="mb-4 space-y-3">
         {saved && <Alert tone="success">Record {saved}.</Alert>}
         {one(sp.error) && <Alert tone="error">{one(sp.error)}</Alert>}
-        <DemoBanner count={analytics.snap.demoRecords} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

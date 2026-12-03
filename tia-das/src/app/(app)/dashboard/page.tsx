@@ -6,7 +6,7 @@ import { resolvePeriod, todayManila } from "@/lib/period";
 import { getPeriodAnalytics } from "@/lib/analytics";
 import { INDEX_METHODOLOGY, pctChange } from "@/lib/analytics/metrics";
 import { compact, num, pesoCompact } from "@/lib/format";
-import { Alert, Card, DemoBanner, PageHeader, btn } from "@/components/ui";
+import { Alert, Card, PageHeader, btn } from "@/components/ui";
 import { KpiCard } from "@/components/KpiCard";
 import { PeriodFilter } from "@/components/PeriodFilter";
 import { InsightList } from "@/components/InsightList";
@@ -48,7 +48,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <Alert tone="error" title="Some analytics could not be loaded">{current.errors[0]}</Alert>
         </div>
       )}
-      <DemoBanner count={snap.demoRecords} />
 
       <section aria-label="Key performance indicators" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Total tourist arrivals" value={num(snap.arrivals.total)} icon={<Users className="h-4 w-4" />}

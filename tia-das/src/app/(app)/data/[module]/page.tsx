@@ -9,7 +9,7 @@ import { getModule, type FieldDef } from "@/lib/modules/definitions";
 import { getDestinationOptions, one, sanitizeSearch } from "@/lib/lookups";
 import { formatDate, isValidIso } from "@/lib/period";
 import { num, peso } from "@/lib/format";
-import { Alert, Badge, Card, DemoBanner, EmptyState, PageHeader, Pagination, StatusBadge, Table, btn, input, td, th } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, StatusBadge, Table, btn, input, td, th } from "@/components/ui";
 import { RowActions } from "@/components/records/RowActions";
 
 const PAGE_SIZE = 25;
@@ -89,7 +89,6 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   const listFields = mod.fields.filter((f) => f.list);
   const writable = (mod.writeRoles as string[]).includes(admin.role);
   const verifier = canVerify(admin.role);
-  const demoCount = rows.filter((r) => r.is_demo).length;
 
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
@@ -132,7 +131,6 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
         {saved && SAVED_MESSAGES[saved] && <Alert tone="success">{SAVED_MESSAGES[saved]}</Alert>}
         {errMsg && <Alert tone="error">{errMsg}</Alert>}
         {error && <Alert tone="error" title="Could not load records">{error.message}</Alert>}
-        <DemoBanner count={demoCount} />
       </div>
 
       <Card className="mt-2">
