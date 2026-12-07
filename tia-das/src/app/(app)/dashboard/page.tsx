@@ -4,6 +4,10 @@ import { Activity, Banknote, Briefcase, Gauge, Globe2, Leaf, MapPin, Smile, User
 import { requireAdmin } from "@/lib/auth";
 import { resolvePeriod, todayManila } from "@/lib/period";
 import { getPeriodAnalytics } from "@/lib/analytics";
+import { getArrivalOverview } from "@/lib/analytics/extras";
+import { ReportingCompleteness } from "@/components/ReportingCompleteness";
+import { SeasonalityHeatmap } from "@/components/SeasonalityHeatmap";
+import { HowComputed } from "@/components/HowComputed";
 import { INDEX_METHODOLOGY, pctChange } from "@/lib/analytics/metrics";
 import { compact, num, pesoCompact } from "@/lib/format";
 import { Alert, Card, PageHeader, btn } from "@/components/ui";
@@ -18,7 +22,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const admin = await requireAdmin();
   const sp = await searchParams;
   const period = resolvePeriod(sp);
-  const { current, snap, prevSnap, insights, rows } = await getPeriodAnalytics(period);
+  const [{ current, snap, prevSnap, insights, rows }, overview] = await Promise.all([
+    getPeriodAnalytics(period),
+    getArrivalOverview(todayManila()),
+  ]);
 
   const idx = snap.indices;
   const pidx = prevSnap.indices;
@@ -160,6 +167,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </Link>
         </Card>
       </div>
+
+      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+        <Card title="Reporting completeness" subtitle={`Tourist arrival submissions for ${overview.monthLabel}`}>
+          <ReportingCompleteness rows={overview.completeness} monthLabel={overview.monthLabel} />
+          <HowComputed title="What does this show?">
+            <p>A destination counts as <strong>reported</strong> when it has at least one arrival record dated this month that is not archived or rejected (pending records count).</p>
+            <p>Destinations without a report are listed first so the MTCAO can follow them up. This panel always shows the current month, whatever period is selected above.</p>
+          </HowComputed>
+        </Card>
+        <Card className="xl:col-span-2" title="Seasonality heatmap" subtitle="Tourist arrivals per destination per month, last 12 months">
+          <SeasonalityHeatmap rows={overview.heatmap} monthLabels={overview.monthLabels} monthTotals={overview.monthTotals} max={overview.heatmapMax} />
+          <HowComputed>
+            <p>Each cell adds up local and foreign visitors in all arrival records for that destination and month (archived and rejected records excluded; pending records included, as on the rest of the dashboard).</p>
+            <p>Darker cells mean more visitors. The colour uses a square-root scale so smaller destinations still show their seasonal pattern next to the busiest ones.</p>
+          </HowComputed>
+        </Card>
+      </div>
+      {overview.error && <div className="mt-4"><Alert tone="warning">Some arrival data could not be loaded: {overview.error}</Alert></div>}
     </>
   );
 }

@@ -18,6 +18,8 @@ function revalidateAll(moduleKey: string) {
   revalidatePath(`/data/${moduleKey}`);
   revalidatePath("/dashboard");
   revalidatePath("/governance");
+  // Sidebar pending-review badges live in the shared layout
+  revalidatePath("/", "layout");
 }
 
 /** Create (id = null) or update a record of any data module. */

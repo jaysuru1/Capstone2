@@ -10,6 +10,7 @@ import { INDEX_METHODOLOGY, pctChange } from "@/lib/analytics/metrics";
 import { AiOutputSchema } from "@/lib/ai/gemini";
 import { dateTime, humanize, num, pct, peso } from "@/lib/format";
 import { one } from "@/lib/lookups";
+import { ROLE_LABELS } from "@/lib/roles";
 import { Alert, Card, PageHeader, Table, btn, input, label, td, th } from "@/components/ui";
 import { InsightList } from "@/components/InsightList";
 import { AiAnalysisView } from "@/components/AiAnalysisView";
@@ -89,6 +90,13 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
     report = (
       <article className="space-y-4" aria-label="Generated report">
         <header className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mb-4 hidden border-b-2 border-navy-900 pb-3 text-center print:block">
+            <p className="text-[11px] text-slate-700">Republic of the Philippines</p>
+            <p className="text-[11px] text-slate-700">Province of Camarines Norte</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-navy-900">Municipality of Daet</p>
+            <p className="text-xs font-semibold text-navy-900">Municipal Tourism, Culture and Arts Office (MTCAO)</p>
+            <p className="mt-1 text-[10px] text-slate-500">Daet Tourism Impact Assessment and Data Analytics System (TIA-DAS)</p>
+          </div>
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-teal-brand">Municipality of Daet · Municipal Tourism, Culture and Arts Office</p>
           <h2 className="mt-1 text-xl font-semibold text-navy-900">{catInfo.label} report</h2>
           <p className="mt-1 text-sm text-slate-600">
@@ -299,6 +307,23 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         )}
 
         {aiBlock}
+
+        <section className="print-avoid rounded-xl border border-slate-200 bg-white p-6 shadow-sm" aria-label="Signatories">
+          <div className="grid gap-8 text-sm sm:grid-cols-3 print:grid-cols-3">
+            {[
+              { title: "Prepared by", name: admin.fullName, role: ROLE_LABELS[admin.role] },
+              { title: "Reviewed and verified by", name: "", role: "Tourism Administrator" },
+              { title: "Noted by", name: "", role: "Municipal Tourism Officer, MTCAO" },
+            ].map((s) => (
+              <div key={s.title}>
+                <p className="text-xs text-slate-500">{s.title}:</p>
+                <div className="mt-10 border-b border-slate-700 pb-0.5 text-center font-semibold uppercase text-slate-800">{s.name || "\u00a0"}</div>
+                <p className="mt-1 text-center text-xs text-slate-600">{s.role}</p>
+                <p className="mt-3 text-xs text-slate-500">Date: ______________________</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <p className="text-center text-[11px] text-slate-500">
           — End of report · TIA-DAS · Data are from the TIA-DAS database as of generation time —

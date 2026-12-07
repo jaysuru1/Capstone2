@@ -11,6 +11,7 @@ import { one } from "@/lib/lookups";
 import { Alert, Badge, Card, EmptyState, PageHeader, Table, btn, cx, td, th } from "@/components/ui";
 import { ForecastChart } from "@/components/charts/Charts";
 import { SubmitButton } from "@/components/SubmitButton";
+import { HowComputed } from "@/components/HowComputed";
 import { saveForecastAction } from "./actions";
 
 export const metadata: Metadata = { title: "Forecasting" };
@@ -130,6 +131,16 @@ export default async function ForecastingPage({ searchParams }: PageProps<"/fore
             {result.missingMonths > 0 && (
               <div className="mt-3"><Alert tone="warning">Some months have no records; the projection may be less reliable.</Alert></div>
             )}
+            <HowComputed title="How is the forecast made?">
+              <p>The system adds up each complete month of recorded data, then picks a method by how much history exists:</p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li><strong>Fewer than {MIN_MONTHS} months:</strong> no forecast, because the result would not be reliable.</li>
+                <li><strong>{MIN_MONTHS}–{SEASONAL_MONTHS - 1} months:</strong> a straight-line trend fitted by ordinary least squares.</li>
+                <li><strong>{SEASONAL_MONTHS} months or more:</strong> the trend multiplied by a seasonal index for each calendar month (classical multiplicative decomposition), so peak months like summer are reflected.</li>
+              </ul>
+              <p>The shaded band is an approximate 95% prediction interval based on how far past data strayed from the fitted line. <strong>MAPE</strong> (mean absolute percentage error) shows the average size of those misses; lower is better.</p>
+              <p>Forecasts are projections for planning, never confirmed results.</p>
+            </HowComputed>
           </Card>
         </div>
       )}

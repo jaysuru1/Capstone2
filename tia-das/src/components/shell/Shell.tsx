@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, Users, Banknote, HeartHandshake, Leaf, Landmark, Sparkles, TrendingUp,
   FileBarChart, Database, Inbox, ShieldCheck, ScrollText, Settings, LogOut, Menu, X,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, MapPin, BookOpen,
 } from "lucide-react";
 import { logoutAction } from "@/app/login/actions";
 import type { RoleCode } from "@/lib/roles";
@@ -19,6 +19,7 @@ const NAV: NavItem[] = [
   { href: "/data/economic", label: "Economic Impact", icon: Banknote },
   { href: "/data/social", label: "Social Impact", icon: HeartHandshake },
   { href: "/data/environmental", label: "Environmental Impact", icon: Leaf },
+  { href: "/destinations", label: "Destinations", icon: MapPin },
   { href: "/governance", label: "Governance", icon: Landmark },
   { href: "/ai-analytics", label: "AI Analytics", icon: Sparkles },
   { href: "/forecasting", label: "Forecasting", icon: TrendingUp },
@@ -28,13 +29,17 @@ const NAV: NavItem[] = [
   { href: "/admins", label: "Administrator Management", icon: ShieldCheck, roles: ["admin"] },
   { href: "/audit-logs", label: "Audit Logs", icon: ScrollText, roles: ["admin"] },
   { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/guide", label: "User Guide", icon: BookOpen },
 ];
 
 export function Shell({
   children,
   user,
+  badges = {},
 }: {
   children: ReactNode;
+  /** Pending-review counts keyed by nav href */
+  badges?: Record<string, number>;
   user: { name: string; email: string; roleLabel: string; role: RoleCode };
 }) {
   const pathname = usePathname();
@@ -75,12 +80,21 @@ export function Shell({
           title={compact ? label : undefined}
           aria-current={isActive(href) ? "page" : undefined}
           onClick={() => setClicked({ href, from: pathname })}
-          className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+          className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             isActive(href) ? "bg-white/12 text-white" : "text-slate-300 hover:bg-white/8 hover:text-white"
           } ${compact ? "justify-center px-2" : ""}`}
         >
           <Icon className={`h-4.5 w-4.5 shrink-0 ${isActive(href) ? "text-sky-brand" : ""}`} aria-hidden />
           {!compact && <span className="truncate">{label}</span>}
+          {(badges[href] ?? 0) > 0 && (
+            compact ? (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400" aria-label={`${badges[href]} pending review`} />
+            ) : (
+              <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-navy-900" title={`${badges[href]} pending review`}>
+                {badges[href] > 99 ? "99+" : badges[href]}
+              </span>
+            )
+          )}
           {!compact && <PendingDot />}
         </Link>
       ))}
@@ -191,6 +205,6 @@ export function Shell({
 function PendingDot() {
   const { pending } = useLinkStatus();
   return pending ? (
-    <span aria-hidden className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+    <span aria-hidden className="ml-1.5 h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" />
   ) : null;
 }

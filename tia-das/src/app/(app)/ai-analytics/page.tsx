@@ -14,6 +14,7 @@ import { PeriodFilter } from "@/components/PeriodFilter";
 import { InsightList } from "@/components/InsightList";
 import { AiAnalysisView } from "@/components/AiAnalysisView";
 import { SubmitButton } from "@/components/SubmitButton";
+import { HowComputed } from "@/components/HowComputed";
 import { generateAiAnalysisAction } from "./actions";
 
 export const metadata: Metadata = { title: "AI Analytics" };
@@ -106,6 +107,10 @@ export default async function AiAnalyticsPage({ searchParams }: PageProps<"/ai-a
         <div className="space-y-4">
           <Card title="Rule-based insights" subtitle="Statistical checks — always available, no AI">
             <InsightList insights={analytics.insights} showRecommendations />
+            <HowComputed title="How are these insights produced?">
+              <p><strong>Rule-based insights</strong> compare the selected period with the previous one using fixed thresholds, for example: arrivals changing by 10% or more, revenue by 10%, employment by 5%, satisfaction below 3.5 / 5, waste diversion below 25%, or average visitors reaching 70% / 85% of a destination&apos;s daily capacity. Each insight shows the evidence it came from.</p>
+              <p><strong>AI analysis</strong> sends only aggregated totals and indices to Google Gemini, never names or personal data, and checks the reply against a fixed format. You can view the exact data sent under each analysis.</p>
+            </HowComputed>
           </Card>
           <Card title="Previous AI analyses">
             {history.data?.length ? (

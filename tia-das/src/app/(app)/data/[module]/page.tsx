@@ -7,6 +7,7 @@ import { canVerify, canWrite } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { getModule, type FieldDef } from "@/lib/modules/definitions";
 import { createTotals } from "@/lib/modules/totals";
+import { HowComputed } from "@/components/HowComputed";
 import { getDestinationOptions, one, sanitizeSearch } from "@/lib/lookups";
 import { formatDate, isValidIso } from "@/lib/period";
 import { num, peso } from "@/lib/format";
@@ -289,6 +290,12 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
           </Table>
         )}
         <Pagination page={page} pageSize={PAGE_SIZE} total={count ?? 0} makeHref={(p) => qs({ page: String(p) })} />
+        {totals && (
+          <HowComputed title="How is the Total row computed?">
+            <p>The Total row covers <strong>every record that matches the current filters</strong>, on all pages, not only the rows shown here. Use the filters to total a date range, destination or review status.</p>
+            <p>Visitors, pesos, jobs, respondents, participants and kilograms are added up. Ratings on a 1–5 scale are shown as an average (marked &ldquo;avg&rdquo;); visitor satisfaction is weighted by the number of respondents.</p>
+          </HowComputed>
+        )}
       </Card>
     </>
   );
