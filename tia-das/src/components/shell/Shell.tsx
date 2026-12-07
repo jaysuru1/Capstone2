@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -55,7 +55,16 @@ export function Shell({
   };
 
   const items = NAV.filter((n) => !n.roles || n.roles.includes(user.role));
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // The item just clicked is highlighted at once, before the new page arrives.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setClicked(null);
+  }
+  const pendingHref = clicked && clicked.from === pathname ? clicked.href : null;
+  const onPath = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const isActive = (href: string) => (pendingHref ? pendingHref === href : onPath(href));
 
   const nav = (compact: boolean) => (
     <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
@@ -65,12 +74,14 @@ export function Shell({
           href={href}
           title={compact ? label : undefined}
           aria-current={isActive(href) ? "page" : undefined}
+          onClick={() => setClicked({ href, from: pathname })}
           className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             isActive(href) ? "bg-white/12 text-white" : "text-slate-300 hover:bg-white/8 hover:text-white"
           } ${compact ? "justify-center px-2" : ""}`}
         >
           <Icon className={`h-4.5 w-4.5 shrink-0 ${isActive(href) ? "text-sky-brand" : ""}`} aria-hidden />
           {!compact && <span className="truncate">{label}</span>}
+          {!compact && <PendingDot />}
         </Link>
       ))}
       <form action={logoutAction}>
@@ -174,4 +185,12 @@ export function Shell({
       </div>
     </div>
   );
+}
+
+/** Small spinner on a sidebar link while its page is loading. */
+function PendingDot() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span aria-hidden className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+  ) : null;
 }

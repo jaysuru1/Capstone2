@@ -88,24 +88,28 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   query = mod.dateField
     ? query.order(mod.dateField, { ascending: false }).order("created_at", { ascending: false })
     : query.order("name");
-  const { data, count, error } = await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  const rows = (data ?? []) as unknown as Record<string, unknown>[];
-
-  // Totals of ALL records matching the filters (every page, not only this one)
+  // Table page, totals and destination list are independent: fetch them together.
   const totalsAcc = createTotals(mod.key);
   const totalSpec = totalsAcc?.spec;
-  let totals: Record<string, number | null> | null = null;
-  if (totalsAcc && !error && (count ?? 0) > 0) {
-    let ok = true;
+  const loadTotals = async (): Promise<Record<string, number | null> | null> => {
+    if (!totalsAcc) return null;
     const BATCH = 1000;
     for (let start = 0; ; start += BATCH) {
       const { data: part, error: totErr } = await filtered(totalsAcc.columns.join(", ")).order("id").range(start, start + BATCH - 1);
-      if (totErr) { ok = false; break; }
+      if (totErr) return null;
       for (const r of (part ?? []) as unknown as Record<string, unknown>[]) totalsAcc.add(r);
       if (!part || part.length < BATCH) break;
     }
-    if (ok) totals = totalsAcc.result();
-  }
+    return totalsAcc.result();
+  };
+  const [{ data, count, error }, totalsRaw, destinations] = await Promise.all([
+    query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
+    loadTotals(),
+    mod.hasDestination ? getDestinationOptions(true) : Promise.resolve([]),
+  ]);
+  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  // Totals of ALL records matching the filters (every page, not only this one)
+  const totals = !error && (count ?? 0) > 0 ? totalsRaw : null;
   const totalCell = (f: FieldDef) => {
     const sp2 = totalSpec?.[f.name];
     if (!sp2 || !totals) return "";
@@ -114,7 +118,6 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
     const shown = cell(f, { [f.name]: v });
     return sp2.agg === "avg" ? <>{shown} <span className="text-xs font-normal text-slate-500">avg</span></> : shown;
   };
-  const destinations = mod.hasDestination ? await getDestinationOptions(true) : [];
 
   const listFields = mod.fields.filter((f) => f.list);
   const writable = (mod.writeRoles as string[]).includes(admin.role);

@@ -16,12 +16,15 @@ export type CurrentAdmin = {
 /** The signed-in user's administrator profile (once per request). */
 export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  // getClaims verifies the signed session token (locally when the project
+  // uses asymmetric JWT keys) instead of a round trip to Supabase Auth.
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) return null;
   const { data } = await supabase
     .from("admin_profiles")
     .select("id, email, full_name, position, role_code, status")
-    .eq("id", auth.user.id)
+    .eq("id", userId)
     .maybeSingle();
   if (!data) return null;
   return {
