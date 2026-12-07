@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { canVerify, canWrite } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { getModule, type FieldDef } from "@/lib/modules/definitions";
+import { createTotals } from "@/lib/modules/totals";
 import { getDestinationOptions, one, sanitizeSearch } from "@/lib/lookups";
 import { formatDate, isValidIso } from "@/lib/period";
 import { num, peso } from "@/lib/format";
@@ -26,22 +27,6 @@ const SAVED_MESSAGES: Record<string, string> = {
   restored: "Record restored.",
   verified: "Record verified.",
   rejected: "Record rejected.",
-};
-
-/** Totals row: which columns are added up (sum) or averaged (avg) per module.
- *  Stocks such as jobs and scores are averaged; flows such as visitors,
- *  pesos and kilograms are summed. Governance indicators have different
- *  units, so they get no totals row. */
-type TotalSpec = { agg: "sum" | "avg"; weight?: string };
-const TOTALS: Partial<Record<string, Record<string, TotalSpec>>> = {
-  arrivals: { local_count: { agg: "sum" }, foreign_count: { agg: "sum" }, total_count: { agg: "sum" } },
-  economic: { visitor_spending: { agg: "sum" }, tourism_revenue: { agg: "sum" }, jobs_direct: { agg: "avg" } },
-  social: {
-    satisfaction_rating: { agg: "avg", weight: "respondents" },
-    respondents: { agg: "sum" },
-    community_participants: { agg: "sum" },
-  },
-  environmental: { waste_kg: { agg: "sum" }, waste_recycled_kg: { agg: "sum" }, cleanliness_score: { agg: "avg" } },
 };
 
 function cell(f: FieldDef, row: Record<string, unknown>) {
@@ -107,36 +92,19 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
 
   // Totals of ALL records matching the filters (every page, not only this one)
-  const totalSpec = TOTALS[mod.key];
+  const totalsAcc = createTotals(mod.key);
+  const totalSpec = totalsAcc?.spec;
   let totals: Record<string, number | null> | null = null;
-  if (totalSpec && !error && (count ?? 0) > 0) {
-    const specs = Object.entries(totalSpec);
-    const cols = [...new Set(specs.flatMap(([k, sp2]) => (sp2.weight ? [k, sp2.weight] : [k])))];
-    const acc: Record<string, { sum: number; w: number }> = Object.fromEntries(specs.map(([k]) => [k, { sum: 0, w: 0 }]));
+  if (totalsAcc && !error && (count ?? 0) > 0) {
     let ok = true;
     const BATCH = 1000;
     for (let start = 0; ; start += BATCH) {
-      const { data: part, error: totErr } = await filtered(cols.join(", ")).order("id").range(start, start + BATCH - 1);
+      const { data: part, error: totErr } = await filtered(totalsAcc.columns.join(", ")).order("id").range(start, start + BATCH - 1);
       if (totErr) { ok = false; break; }
-      for (const r of (part ?? []) as unknown as Record<string, unknown>[]) {
-        for (const [k, sp2] of specs) {
-          const v = r[k];
-          if (v === null || v === undefined || v === "") continue;
-          const x = Number(v);
-          if (!Number.isFinite(x)) continue;
-          const w = sp2.agg === "avg" && sp2.weight ? Number(r[sp2.weight]) || 0 : 1;
-          if (w <= 0) continue;
-          acc[k].sum += x * w;
-          acc[k].w += w;
-        }
-      }
+      for (const r of (part ?? []) as unknown as Record<string, unknown>[]) totalsAcc.add(r);
       if (!part || part.length < BATCH) break;
     }
-    if (ok) {
-      totals = Object.fromEntries(
-        specs.map(([k, sp2]) => [k, sp2.agg === "sum" ? acc[k].sum : acc[k].w > 0 ? acc[k].sum / acc[k].w : null]),
-      );
-    }
+    if (ok) totals = totalsAcc.result();
   }
   const totalCell = (f: FieldDef) => {
     const sp2 = totalSpec?.[f.name];
@@ -174,7 +142,7 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
             {mod.key !== "destinations" && (
               <Link
                 className={btn.secondary}
-                href={`/api/reports/export?category=${mod.key}${isValidIso(from) ? `&start=${from}` : ""}${isValidIso(to) ? `&end=${to}` : ""}`}
+                href={`/api/reports/export?category=${mod.key}${isValidIso(from) ? `&start=${from}` : ""}${isValidIso(to) ? `&end=${to}` : ""}${dest ? `&destination=${encodeURIComponent(dest)}` : ""}${status ? `&status=${encodeURIComponent(status)}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                 prefetch={false}
               >
                 <Download className="h-4 w-4" /> Export CSV

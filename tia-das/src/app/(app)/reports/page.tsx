@@ -148,6 +148,16 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                     </tr>
                   ))}
                 </tbody>
+                {current.destinations.length > 0 && (
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-300 bg-slate-50">
+                      <td className={td + " font-semibold text-slate-900"}>Total</td>
+                      <td className={td + " font-semibold text-slate-900"}>{num(current.destinations.reduce((t, d) => t + d.total, 0))}</td>
+                      <td className={td + " font-semibold text-slate-900"}>{num(current.destinations.reduce((t, d) => t + d.foreign, 0))}</td>
+                      <td className={td} /><td className={td} /><td className={td} /><td className={td} />
+                    </tr>
+                  </tfoot>
+                )}
               </Table>
             </div>
           </Card>
@@ -259,6 +269,25 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                   </tr>
                 ))}
               </tbody>
+              {rows.length > 0 && (
+                <tfoot>
+                  <tr className="border-t-2 border-slate-300 bg-slate-50 font-semibold text-slate-900">
+                    <td className={td + " font-semibold text-slate-900"}>Total</td>
+                    <td className={td + " font-semibold text-slate-900"}>{num(s.arrivals.total)}</td>
+                    <td className={td + " font-semibold text-slate-900"}>{num(s.arrivals.local)}</td>
+                    <td className={td + " font-semibold text-slate-900"}>{num(s.arrivals.foreign)}</td>
+                    <td className={td + " font-semibold text-slate-900"}>{peso(s.economic.revenue)}</td>
+                    <td className={td + " font-semibold text-slate-900"}>
+                      {s.social.satisfaction != null ? s.social.satisfaction.toFixed(2) : "—"}{" "}
+                      <span className="text-xs font-normal text-slate-500">avg</span>
+                    </td>
+                    <td className={td + " font-semibold text-slate-900"}>{num(s.environment.waste)}</td>
+                    <td className={td + " font-semibold text-slate-900"}>
+                      {s.environment.recyclingRate != null ? `${(s.environment.recyclingRate * 100).toFixed(1)}%` : "—"}
+                    </td>
+                  </tr>
+                </tfoot>
+              )}
             </Table>
           </Card>
         )}
