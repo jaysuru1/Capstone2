@@ -28,6 +28,22 @@ const SAVED_MESSAGES: Record<string, string> = {
   rejected: "Record rejected.",
 };
 
+/** Totals row: which columns are added up (sum) or averaged (avg) per module.
+ *  Stocks such as jobs and scores are averaged; flows such as visitors,
+ *  pesos and kilograms are summed. Governance indicators have different
+ *  units, so they get no totals row. */
+type TotalSpec = { agg: "sum" | "avg"; weight?: string };
+const TOTALS: Partial<Record<string, Record<string, TotalSpec>>> = {
+  arrivals: { local_count: { agg: "sum" }, foreign_count: { agg: "sum" }, total_count: { agg: "sum" } },
+  economic: { visitor_spending: { agg: "sum" }, tourism_revenue: { agg: "sum" }, jobs_direct: { agg: "avg" } },
+  social: {
+    satisfaction_rating: { agg: "avg", weight: "respondents" },
+    respondents: { agg: "sum" },
+    community_participants: { agg: "sum" },
+  },
+  environmental: { waste_kg: { agg: "sum" }, waste_recycled_kg: { agg: "sum" }, cleanliness_score: { agg: "avg" } },
+};
+
 function cell(f: FieldDef, row: Record<string, unknown>) {
   const v = row[f.name];
   if (f.type === "destination") {
@@ -90,24 +106,46 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   const { data, count, error } = await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
 
-  // Tourist arrivals: totals of ALL records matching the filters (every page)
-  let totals: { local: number; foreign: number; total: number } | null = null;
-  if (mod.key === "arrivals" && !error && (count ?? 0) > 0) {
-    totals = { local: 0, foreign: 0, total: 0 };
+  // Totals of ALL records matching the filters (every page, not only this one)
+  const totalSpec = TOTALS[mod.key];
+  let totals: Record<string, number | null> | null = null;
+  if (totalSpec && !error && (count ?? 0) > 0) {
+    const specs = Object.entries(totalSpec);
+    const cols = [...new Set(specs.flatMap(([k, sp2]) => (sp2.weight ? [k, sp2.weight] : [k])))];
+    const acc: Record<string, { sum: number; w: number }> = Object.fromEntries(specs.map(([k]) => [k, { sum: 0, w: 0 }]));
+    let ok = true;
     const BATCH = 1000;
     for (let start = 0; ; start += BATCH) {
-      const { data: part, error: totErr } = await filtered("local_count, foreign_count, total_count")
-        .order("id")
-        .range(start, start + BATCH - 1);
-      if (totErr) { totals = null; break; }
-      for (const r of (part ?? []) as unknown as { local_count: number; foreign_count: number; total_count: number }[]) {
-        totals.local += Number(r.local_count) || 0;
-        totals.foreign += Number(r.foreign_count) || 0;
-        totals.total += Number(r.total_count) || 0;
+      const { data: part, error: totErr } = await filtered(cols.join(", ")).order("id").range(start, start + BATCH - 1);
+      if (totErr) { ok = false; break; }
+      for (const r of (part ?? []) as unknown as Record<string, unknown>[]) {
+        for (const [k, sp2] of specs) {
+          const v = r[k];
+          if (v === null || v === undefined || v === "") continue;
+          const x = Number(v);
+          if (!Number.isFinite(x)) continue;
+          const w = sp2.agg === "avg" && sp2.weight ? Number(r[sp2.weight]) || 0 : 1;
+          if (w <= 0) continue;
+          acc[k].sum += x * w;
+          acc[k].w += w;
+        }
       }
       if (!part || part.length < BATCH) break;
     }
+    if (ok) {
+      totals = Object.fromEntries(
+        specs.map(([k, sp2]) => [k, sp2.agg === "sum" ? acc[k].sum : acc[k].w > 0 ? acc[k].sum / acc[k].w : null]),
+      );
+    }
   }
+  const totalCell = (f: FieldDef) => {
+    const sp2 = totalSpec?.[f.name];
+    if (!sp2 || !totals) return "";
+    const v = totals[f.name];
+    if (v === null || v === undefined) return "—";
+    const shown = cell(f, { [f.name]: v });
+    return sp2.agg === "avg" ? <>{shown} <span className="text-xs font-normal text-slate-500">avg</span></> : shown;
+  };
   const destinations = mod.hasDestination ? await getDestinationOptions(true) : [];
 
   const listFields = mod.fields.filter((f) => f.list);
@@ -267,16 +305,10 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                 <tr className="border-t-2 border-slate-300 bg-slate-50 font-semibold text-navy-900">
                   {listFields.map((f, i) => (
                     <td key={f.name} className={td + " font-semibold text-slate-900"}>
-                      {i === 0
-                        ? `Total (${num(count ?? 0)} ${(count ?? 0) === 1 ? "record" : "records"})`
-                        : f.name === "local_count"
-                          ? num(totals.local)
-                          : f.name === "foreign_count"
-                            ? num(totals.foreign)
-                            : ""}
+                      {i === 0 ? `Total (${num(count ?? 0)} ${(count ?? 0) === 1 ? "record" : "records"})` : totalCell(f)}
                     </td>
                   ))}
-                  <td className={td + " font-bold text-slate-900"}>{num(totals.total)}</td>
+                  {mod.key === "arrivals" && <td className={td + " font-bold text-slate-900"}>{num(totals.total_count)}</td>}
                   {mod.hasVerification && <td className={td} />}
                   {mod.hasDestination && <td className={td} />}
                   <td className={td + " no-print"} />
