@@ -72,18 +72,42 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   const select = mod.hasDestination
     ? "*, destination:destinations(name), source:data_sources(name)"
     : "*";
-  let query = supabase.from(mod.table).select(select, { count: "exact" });
-  query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
-  if (q && mod.searchFields.length) query = query.or(mod.searchFields.map((f) => `${f}.ilike.%${q}%`).join(","));
-  if (mod.dateField && isValidIso(from)) query = query.gte(mod.dateField, from);
-  if (mod.dateField && isValidIso(to)) query = query.lte(mod.dateField, to);
-  if (mod.hasVerification && status && ["pending", "verified", "rejected"].includes(status)) query = query.eq("verification_status", status);
-  if (mod.hasDestination && dest && /^[0-9a-f-]{36}$/i.test(dest)) query = query.eq("destination_id", dest);
+  // Same filters for the page of rows and for the arrivals totals
+  const filtered = (columns: string, count?: "exact") => {
+    let qy = supabase.from(mod.table).select(columns, count ? { count } : undefined);
+    qy = showArchived ? qy.not("archived_at", "is", null) : qy.is("archived_at", null);
+    if (q && mod.searchFields.length) qy = qy.or(mod.searchFields.map((f) => `${f}.ilike.%${q}%`).join(","));
+    if (mod.dateField && isValidIso(from)) qy = qy.gte(mod.dateField, from);
+    if (mod.dateField && isValidIso(to)) qy = qy.lte(mod.dateField, to);
+    if (mod.hasVerification && status && ["pending", "verified", "rejected"].includes(status)) qy = qy.eq("verification_status", status);
+    if (mod.hasDestination && dest && /^[0-9a-f-]{36}$/i.test(dest)) qy = qy.eq("destination_id", dest);
+    return qy;
+  };
+  let query = filtered(select, "exact");
   query = mod.dateField
     ? query.order(mod.dateField, { ascending: false }).order("created_at", { ascending: false })
     : query.order("name");
   const { data, count, error } = await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
+
+  // Tourist arrivals: totals of ALL records matching the filters (every page)
+  let totals: { local: number; foreign: number; total: number } | null = null;
+  if (mod.key === "arrivals" && !error && (count ?? 0) > 0) {
+    totals = { local: 0, foreign: 0, total: 0 };
+    const BATCH = 1000;
+    for (let start = 0; ; start += BATCH) {
+      const { data: part, error: totErr } = await filtered("local_count, foreign_count, total_count")
+        .order("id")
+        .range(start, start + BATCH - 1);
+      if (totErr) { totals = null; break; }
+      for (const r of (part ?? []) as unknown as { local_count: number; foreign_count: number; total_count: number }[]) {
+        totals.local += Number(r.local_count) || 0;
+        totals.foreign += Number(r.foreign_count) || 0;
+        totals.total += Number(r.total_count) || 0;
+      }
+      if (!part || part.length < BATCH) break;
+    }
+  }
   const destinations = mod.hasDestination ? await getDestinationOptions(true) : [];
 
   const listFields = mod.fields.filter((f) => f.list);
@@ -238,6 +262,27 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                 </tr>
               ))}
             </tbody>
+            {totals && (
+              <tfoot>
+                <tr className="border-t-2 border-slate-300 bg-slate-50 font-semibold text-navy-900">
+                  {listFields.map((f, i) => (
+                    <td key={f.name} className={td + " font-semibold text-slate-900"}>
+                      {i === 0
+                        ? `Total (${num(count ?? 0)} ${(count ?? 0) === 1 ? "record" : "records"})`
+                        : f.name === "local_count"
+                          ? num(totals.local)
+                          : f.name === "foreign_count"
+                            ? num(totals.foreign)
+                            : ""}
+                    </td>
+                  ))}
+                  <td className={td + " font-bold text-slate-900"}>{num(totals.total)}</td>
+                  {mod.hasVerification && <td className={td} />}
+                  {mod.hasDestination && <td className={td} />}
+                  <td className={td + " no-print"} />
+                </tr>
+              </tfoot>
+            )}
           </Table>
         )}
         <Pagination page={page} pageSize={PAGE_SIZE} total={count ?? 0} makeHref={(p) => qs({ page: String(p) })} />
