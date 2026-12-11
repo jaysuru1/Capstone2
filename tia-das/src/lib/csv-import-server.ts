@@ -215,16 +215,18 @@ export async function importRows(
   rows: CsvRow[],
   source: CsvSource,
   fileName: string,
+  importedBy: string,
   db: SupabaseClient,
   logs: SupabaseClient,
 ): Promise<void> {
+  const by = importedBy.replace(/[^\p{L}\p{N} .,'-]/gu, "").slice(0, 80) || "unknown user";
   const table = EVENT_TABLE[type.key];
   const file = fileName.replace(/[^\w .()-]/g, "").slice(0, 80) || "upload.csv";
 
   const toRecord = (r: CsvRow) => {
     const { destination: _omit, ...fields } = r.data!;
     void _omit;
-    const tag = `Imported from ${source.name} via CSV upload (${file}, row ${r.row})`;
+    const tag = `Imported from ${source.name} via CSV upload by ${by} (${file}, row ${r.row})`;
     const notes =
       (type.key === "tourist_arrivals" || type.key === "economic_activity") && fields.notes ? `${fields.notes} — ${tag}` : tag;
     return { ...fields, notes, destination_id: r.destinationId ?? null, data_source_id: source.id };
@@ -258,7 +260,7 @@ export async function importRows(
       event_id: r.eventId ? r.eventId.slice(0, 120) : null,
       event_type: type.key,
       status: id ? "accepted" : r.status === "duplicate" ? "duplicate" : "rejected",
-      message: `CSV upload (${file}, row ${r.row}): ${id ? "Stored as pending record" : r.message ?? "Not imported"}`.slice(0, 2000),
+      message: `CSV upload by ${by} (${file}, row ${r.row}): ${id ? "Stored as pending record" : r.message ?? "Not imported"}`.slice(0, 2000),
       record_table: id ? table : null,
       record_id: id ?? null,
       // Payload is kept only for accepted rows (rejected rows may hold disallowed data)

@@ -153,7 +153,7 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                 <Download className="h-4 w-4" /> Export CSV
               </Link>
             )}
-            {writable && canWrite(admin.role) && MODULE_IMPORT_TYPE[mod.key] && (
+            {(canWrite(admin.role) || verifier) && MODULE_IMPORT_TYPE[mod.key] && (
               <Link className={btn.secondary} href={`/import-csv?type=${MODULE_IMPORT_TYPE[mod.key]}`}>
                 <FileUp className="h-4 w-4" /> Import CSV
               </Link>

@@ -25,7 +25,7 @@ const NAV: NavItem[] = [
   { href: "/forecasting", label: "Forecasting", icon: TrendingUp },
   { href: "/reports", label: "Reports", icon: FileBarChart },
   { href: "/data-sources", label: "Data Sources", icon: Database },
-  { href: "/import-csv", label: "Import CSV", icon: FileUp, roles: ["encoder"] },
+  { href: "/import-csv", label: "Import CSV", icon: FileUp, roles: ["encoder", "admin"] },
   { href: "/import-logs", label: "Import Logs", icon: Inbox },
   { href: "/admins", label: "Administrator Management", icon: ShieldCheck, roles: ["admin"] },
   { href: "/audit-logs", label: "Audit Logs", icon: ScrollText, roles: ["admin"] },

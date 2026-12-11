@@ -23,8 +23,8 @@ export type CsvImportResult = {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function run(input: CsvImportInput, commit: boolean): Promise<CsvImportResult> {
-  // Only Data Encoders add records (the database enforces the same rule).
-  const user = await checkAdmin(["encoder"]);
+  // Data Encoders and Tourism Administrators may import subsystem files.
+  const user = await checkAdmin(["encoder", "admin"]);
   if (typeof user === "string") return { error: user };
 
   const type = getCsvImportType(input?.type);
@@ -50,7 +50,12 @@ async function run(input: CsvImportInput, commit: boolean): Promise<CsvImportRes
 
   if (commit) {
     if (!rows.some((r) => r.status === "ready")) return { error: "There are no valid new rows to import." };
-    await importRows(type, rows, source, String(input.fileName ?? ""), db, logs);
+    // Encoders save with their own account (normal record rules apply).
+    // Administrators cannot type in records, so their imports are stored the
+    // same way as subsystem API events: by the server, as PENDING records,
+    // with the administrator's name in the notes and in Import Logs.
+    const writer = user.role === "encoder" ? db : logs;
+    await importRows(type, rows, source, String(input.fileName ?? ""), user.fullName, writer, logs);
     revalidatePath(`/data/${type.moduleKey}`);
     revalidatePath("/dashboard");
     revalidatePath("/governance");

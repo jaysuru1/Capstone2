@@ -111,7 +111,7 @@ export default async function DataSourcesPage() {
   -H "Authorization: Bearer tiadas_xxx" \\
   -H "Content-Type: application/json" \\
   -d '${example.replace(/'/g, "\\'")}'`}</pre>
-            <p className="rounded-lg bg-sky-50 p-2 text-xs text-sky-900"><strong>No API connection yet?</strong> A subsystem can export its data as a CSV file instead. A Data Encoder uploads it on the <Link className="underline" href="/import-csv">Import CSV</Link> page; the rows get the same checks, duplicate protection and pending review as API events.</p>
+            <p className="rounded-lg bg-sky-50 p-2 text-xs text-sky-900"><strong>No API connection yet?</strong> A subsystem can export its data as a CSV file instead. A Data Encoder or Tourism Administrator uploads it on the <Link className="underline" href="/import-csv">Import CSV</Link> page; the rows get the same checks, duplicate protection and pending review as API events.</p>
             <p className="text-xs text-slate-500">Responses: 200 all accepted/duplicate · 207 partially accepted · 422 all rejected · 401 invalid key · 403 inactive source. See README for full field lists.</p>
           </div>
         </Card>

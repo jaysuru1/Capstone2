@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Import CSV" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function ImportCsvPage({ searchParams }: Props) {
-  await requireAdmin(["encoder"]);
+  await requireAdmin(["encoder", "admin"]);
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: sources }, { data: destinations }] = await Promise.all([
@@ -47,6 +47,7 @@ export default async function ImportCsvPage({ searchParams }: Props) {
             <li>Upload the file and click <strong>Check file</strong>. Nothing is saved yet: every row is shown as Ready, Duplicate or Error with the reason.</li>
             <li>Fix rows with errors in the file and check again, or click <strong>Import</strong> to save only the ready rows.</li>
             <li>Imported rows are <strong>pending</strong> until the Tourism Administrator verifies them. Uploading the same rows again is detected and skipped.</li>
+            <li>Each imported record notes the subsystem, the file, the row and who uploaded it. Good practice: a different person verifies the data than the one who imported it.</li>
           </ol>
           <p className="mt-3 text-xs text-slate-500">
             Up to {CSV_MAX_ROWS.toLocaleString()} rows per file. Aggregated figures only — rows with names, email addresses or phone numbers are rejected.

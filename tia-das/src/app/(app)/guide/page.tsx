@@ -88,6 +88,7 @@ export default async function GuidePage() {
 
         <Card title="Tourism Administrator: reviewing data" subtitle="Keeping the figures trustworthy">
           <Steps items={[
+            <>Subsystem data that arrives as a spreadsheet can be brought in with <L href="/import-csv">Import CSV</L>. Imported rows are pending like any other record.</>,
             <>Yellow numbers in the sidebar show how many records are waiting for review in each module. <L href="/governance">Governance</L> shows the total and the verification queue.</>,
             <>Open a module, filter by <strong>Pending</strong>, check each record against its source document, then click <strong>Verify</strong> or <strong>Reject</strong> (a reason is required to reject).</>,
             <>Use the <strong>Reporting completeness</strong> panel on the <L href="/dashboard">Dashboard</L> to see which destinations have not submitted arrivals this month and follow them up.</>,
