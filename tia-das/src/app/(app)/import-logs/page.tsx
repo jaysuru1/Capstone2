@@ -37,7 +37,7 @@ export default async function ImportLogsPage({ searchParams }: PageProps<"/impor
 
   return (
     <>
-      <PageHeader title="Import Logs" description="Every request received from CONNECT-DAET subsystems through the ingestion API, including rejected and duplicate events." />
+      <PageHeader title="Import Logs" description="Every event received from CONNECT-DAET subsystems through the ingestion API or a CSV upload, including rejected and duplicate rows." />
       <Card>
         <form method="get" className="no-print mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <select name="status" defaultValue={status ?? ""} aria-label="Status" className={input}>
@@ -56,7 +56,7 @@ export default async function ImportLogsPage({ searchParams }: PageProps<"/impor
           </div>
         </form>
         {!data?.length ? (
-          <EmptyState title="No import activity">Subsystem submissions will appear here once a source has an API key and starts sending events.</EmptyState>
+          <EmptyState title="No import activity">Subsystem submissions will appear here once a source sends events through the API or a Data Encoder imports a CSV file.</EmptyState>
         ) : (
           <Table>
             <thead>

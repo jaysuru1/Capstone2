@@ -79,6 +79,7 @@ export default async function GuidePage() {
           <Steps items={[
             <>Open the module for the data you have: <L href="/data/arrivals">Tourist Arrivals</L>, <L href="/data/economic">Economic Impact</L>, <L href="/data/social">Social Impact</L> or <L href="/data/environmental">Environmental Impact</L>.</>,
             <>Click the <strong>Add</strong> button at the top right, fill in the form and save. Required fields are marked; the system rejects future dates and impossible values.</>,
+            <>Have many rows from a subsystem&apos;s spreadsheet? Use <L href="/import-csv">Import CSV</L>: download the template, upload the file, check it, then import the ready rows.</>,
             <>The record is saved as <Badge tone="amber">Pending</Badge> until the Tourism Administrator reviews it. Pending records already appear in dashboards so trends stay current.</>,
             <>If a record is <Badge tone="red">Rejected</Badge>, read the reason under its status, correct it with <strong>Edit</strong> and it returns to Pending for another review.</>,
             <>Records are never deleted. Use <strong>Archive</strong> (with a reason) for entries made by mistake; they can be restored.</>,

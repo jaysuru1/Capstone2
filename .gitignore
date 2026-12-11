@@ -1,0 +1,3 @@
+# Manuscripts and other documents stay on this computer, not on GitHub
+*.docx
+Claude outputs/

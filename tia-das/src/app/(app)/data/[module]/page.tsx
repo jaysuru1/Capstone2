@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Plus, Search, Download } from "lucide-react";
+import { Plus, Search, Download, FileUp } from "lucide-react";
+import { MODULE_IMPORT_TYPE } from "@/lib/csv-import";
 import { requireAdmin } from "@/lib/auth";
 import { canVerify, canWrite } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -150,6 +151,11 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                 prefetch={false}
               >
                 <Download className="h-4 w-4" /> Export CSV
+              </Link>
+            )}
+            {writable && canWrite(admin.role) && MODULE_IMPORT_TYPE[mod.key] && (
+              <Link className={btn.secondary} href={`/import-csv?type=${MODULE_IMPORT_TYPE[mod.key]}`}>
+                <FileUp className="h-4 w-4" /> Import CSV
               </Link>
             )}
             {writable && canWrite(admin.role) && (
