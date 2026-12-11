@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BarChart3, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import { BarChart3, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "./LoginForm";
 import { getCurrentAdmin } from "@/lib/auth";
@@ -29,14 +29,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             and Data Analytics System
           </h1>
           <p className="mt-4 max-w-md text-sm text-slate-300">
-            Centralized monitoring of the economic, social, environmental and governance impacts of tourism for the
+            Centralized monitoring of the economic, social and governance impacts of tourism for the
             Municipal Tourism, Culture and Arts Office of Daet, Camarines Norte.
           </p>
         </div>
         <ul className="relative grid max-w-md grid-cols-2 gap-4 text-sm text-slate-200">
           <li className="flex items-center gap-2"><BarChart3 className="h-4 w-4 text-sky-brand" /> Impact dashboards</li>
           <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-sky-brand" /> AI-assisted analysis</li>
-          <li className="flex items-center gap-2"><Leaf className="h-4 w-4 text-sky-brand" /> Sustainability indicators</li>
+          <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-sky-brand" /> Forecasts and reports</li>
           <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-sky-brand" /> Audited, secure records</li>
         </ul>
       </div>

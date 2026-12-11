@@ -47,16 +47,6 @@ export function buildAiInput(p: Period, a: PeriodAnalytics) {
       respondents: s.social.respondents, community_participants: s.social.participants,
       community_events: s.social.events, cultural_preservation_activities: s.social.cultural, records: s.social.records,
     },
-    environmental: {
-      waste_kg: r1(s.environment.waste), recycled_kg: r1(s.environment.recycled),
-      diversion_rate_pct: share(s.environment.recyclingRate), previous_diversion_rate_pct: share(ps.environment.recyclingRate),
-      waste_kg_per_visitor: r2(s.environment.wastePerVisitor), previous_waste_kg_per_visitor: r2(ps.environment.wastePerVisitor),
-      water_m3: r1(s.environment.water), electricity_kwh: r1(s.environment.electricity),
-      collection_compliance_pct: r1(s.environment.compliance), cleanliness_1_to_5: r2(s.environment.cleanliness),
-      water_quality_tests: s.environment.waterTests, water_quality_good_pct: share(s.environment.waterGoodShare),
-      poor_water_results: current.env.reduce((t, r) => t + r.waterPoor, 0),
-      records: s.environment.records,
-    },
     governance: {
       records_total: s.governance.totalRecords, verified: s.governance.verified, pending: s.governance.pending,
       rejected: s.governance.rejected, verification_rate_pct: share(s.governance.verificationRate),
@@ -71,7 +61,7 @@ export function buildAiInput(p: Period, a: PeriodAnalytics) {
     })),
     trend: a.rows.slice(-36).map((r) => ({
       period: bucketLabel(String(r.bucket), p.grain), arrivals: r.arrivals, revenue: r.revenue,
-      satisfaction: r.satisfaction, waste_kg: r.waste, diversion_rate_pct: r.recyclingRate,
+      satisfaction: r.satisfaction,
     })),
     data_completeness: {
       months_without_arrival_records: current.coverage.filter((c) => c.records === 0).map((c) => c.month.slice(0, 7)),
@@ -80,7 +70,6 @@ export function buildAiInput(p: Period, a: PeriodAnalytics) {
         s.arrivals.records === 0 && "arrivals",
         s.economic.records === 0 && "economic",
         s.social.records === 0 && "social",
-        s.environment.records === 0 && "environmental",
         s.governance.complianceAssessed === 0 && "governance indicators",
       ].filter(Boolean),
     },

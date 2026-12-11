@@ -24,7 +24,7 @@ export default async function ForecastingPage({ searchParams }: PageProps<"/fore
   const horizonRaw = Number(one(sp.horizon));
   const horizon = [3, 6, 12].includes(horizonRaw) ? horizonRaw : 6;
   const m = FORECAST_METRICS[metric];
-  const fmtValue = (v: number) => (m.format === "peso" ? peso(v) : m.format === "kg" ? `${num(v)} kg` : num(v));
+  const fmtValue = (v: number) => (m.format === "peso" ? peso(v) : num(v));
 
   const supabase = await createClient();
   const [{ series, error }, saved] = await Promise.all([

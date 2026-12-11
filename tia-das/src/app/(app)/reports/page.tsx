@@ -117,7 +117,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             <IndexComparisonChart data={[
               { label: "Economic", current: s.indices.economic, previous: p.indices.economic },
               { label: "Social", current: s.indices.social, previous: p.indices.social },
-              { label: "Environmental", current: s.indices.environmental, previous: p.indices.environmental },
               { label: "Governance", current: s.indices.governance, previous: p.indices.governance },
               { label: "Overall", current: s.indices.overall, previous: p.indices.overall },
             ]} />
@@ -216,29 +215,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
           </Card>
         )}
 
-        {want("environmental") && (
-          <Card title="Environmental impact">
-            <KV rows={[
-              ["Waste generated", s.environment.waste !== null ? `${num(s.environment.waste)} kg` : "—", ch(s.environment.waste, p.environment.waste)],
-              ["Waste recycled / diverted", s.environment.recycled !== null ? `${num(s.environment.recycled)} kg` : "—"],
-              ["Diversion rate", s.environment.recyclingRate !== null ? `${(s.environment.recyclingRate * 100).toFixed(1)}%` : "—"],
-              ["Waste per visitor", s.environment.wastePerVisitor !== null ? `${num(s.environment.wastePerVisitor, 2)} kg` : "—", ch(s.environment.wastePerVisitor, p.environment.wastePerVisitor)],
-              ["Water consumption", s.environment.water !== null ? `${num(s.environment.water)} m³` : "—"],
-              ["Electricity consumption", s.environment.electricity !== null ? `${num(s.environment.electricity)} kWh` : "—"],
-              ["Average cleanliness (1–5)", s.environment.cleanliness?.toFixed(2) ?? "—"],
-              ["Waste-collection compliance", s.environment.compliance !== null ? `${s.environment.compliance.toFixed(1)}%` : "—"],
-              ["Water-quality tests rated good", s.environment.waterGoodShare !== null ? `${(s.environment.waterGoodShare * 100).toFixed(0)}% of ${s.environment.waterTests}` : "—"],
-            ]} />
-            <div className="mt-4">
-              <TimeSeriesChart data={rows} format="kg" rightFormat="percent" series={[
-                { key: "waste", label: "Waste generated", color: COLORS.amber, type: "bar" },
-                { key: "recycled", label: "Recycled", color: COLORS.teal, type: "bar" },
-                { key: "recyclingRate", label: "Diversion rate", color: COLORS.navy, type: "line", axis: "right" },
-              ]} />
-            </div>
-          </Card>
-        )}
-
         {want("governance") && (
           <Card title="Governance indicators">
             <KV rows={[
@@ -262,7 +238,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               <thead>
                 <tr>
                   <th className={th}>Period</th><th className={th}>Arrivals</th><th className={th}>Local</th><th className={th}>Foreign</th>
-                  <th className={th}>Revenue</th><th className={th}>Satisfaction</th><th className={th}>Waste (kg)</th><th className={th}>Diversion</th>
+                  <th className={th}>Revenue</th><th className={th}>Satisfaction</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -272,8 +248,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                     <td className={td}>{num(r.arrivals as number | null)}</td><td className={td}>{num(r.local as number | null)}</td>
                     <td className={td}>{num(r.foreign as number | null)}</td><td className={td}>{peso(r.revenue as number | null)}</td>
                     <td className={td}>{r.satisfaction != null ? Number(r.satisfaction).toFixed(2) : "—"}</td>
-                    <td className={td}>{num(r.waste as number | null)}</td>
-                    <td className={td}>{r.recyclingRate != null ? `${r.recyclingRate}%` : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -289,10 +263,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                       {s.social.satisfaction != null ? s.social.satisfaction.toFixed(2) : "—"}{" "}
                       <span className="text-xs font-normal text-slate-500">avg</span>
                     </td>
-                    <td className={td + " font-semibold text-slate-900"}>{num(s.environment.waste)}</td>
-                    <td className={td + " font-semibold text-slate-900"}>
-                      {s.environment.recyclingRate != null ? `${(s.environment.recyclingRate * 100).toFixed(1)}%` : "—"}
-                    </td>
                   </tr>
                 </tfoot>
               )}
@@ -302,7 +272,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 
         {category !== "ai" && (
           <Card title="Analytical findings (rule-based)">
-            <InsightList insights={a.insights.filter((i) => category === "overall" || i.category === category || (category === "environmental" && i.category === "environmental") || i.category === "data")} />
+            <InsightList insights={a.insights.filter((i) => category === "overall" || i.category === category || i.category === "data")} />
           </Card>
         )}
 

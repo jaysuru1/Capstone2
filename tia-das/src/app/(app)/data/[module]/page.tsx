@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Plus, Search, Download, FileUp } from "lucide-react";
 import { MODULE_IMPORT_TYPE } from "@/lib/csv-import";
 import { requireAdmin } from "@/lib/auth";
-import { canVerify, canWrite } from "@/lib/roles";
+import { canWrite } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { getModule, type FieldDef } from "@/lib/modules/definitions";
 import { createTotals } from "@/lib/modules/totals";
@@ -23,12 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/data/[module]">):
 }
 
 const SAVED_MESSAGES: Record<string, string> = {
-  created: "Record created. It is pending verification by an administrator.",
-  updated: "Record updated. Edited records return to pending review.",
+  created: "Record created.",
+  updated: "Record updated.",
   archived: "Record archived. It is excluded from analytics but kept for audit.",
   restored: "Record restored.",
-  verified: "Record verified.",
-  rejected: "Record rejected.",
 };
 
 function cell(f: FieldDef, row: Record<string, unknown>) {
@@ -66,9 +64,10 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
   const q = sanitizeSearch(one(sp.q));
   const from = one(sp.from);
   const to = one(sp.to);
-  const status = one(sp.status);
   const dest = one(sp.destination);
-  const showArchived = one(sp.archived) === "1";
+  // Tourism records cannot be edited or archived; only destinations (setup data) can
+  const changeable = mod.key === "destinations";
+  const showArchived = changeable && one(sp.archived) === "1";
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
   const supabase = await createClient();
@@ -82,7 +81,6 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
     if (q && mod.searchFields.length) qy = qy.or(mod.searchFields.map((f) => `${f}.ilike.%${q}%`).join(","));
     if (mod.dateField && isValidIso(from)) qy = qy.gte(mod.dateField, from);
     if (mod.dateField && isValidIso(to)) qy = qy.lte(mod.dateField, to);
-    if (mod.hasVerification && status && ["pending", "verified", "rejected"].includes(status)) qy = qy.eq("verification_status", status);
     if (mod.hasDestination && dest && /^[0-9a-f-]{36}$/i.test(dest)) qy = qy.eq("destination_id", dest);
     return qy;
   };
@@ -123,17 +121,15 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
 
   const listFields = mod.fields.filter((f) => f.list);
   const writable = (mod.writeRoles as string[]).includes(admin.role);
-  const verifier = canVerify(admin.role);
 
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const base: Record<string, string | undefined> = {
-      q: q || undefined, from, to, status, destination: dest, archived: showArchived ? "1" : undefined, page: String(page),
+      q: q || undefined, from, to, destination: dest, archived: showArchived ? "1" : undefined, page: String(page),
     };
     Object.entries({ ...base, ...over }).forEach(([k, v]) => v && u.set(k, v));
     return `/data/${mod.key}?${u.toString()}`;
   };
-  const currentUrl = qs({});
   const saved = one(sp.saved);
   const errMsg = one(sp.error);
 
@@ -147,18 +143,19 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
             {mod.key !== "destinations" && (
               <Link
                 className={btn.secondary}
-                href={`/api/reports/export?category=${mod.key}${isValidIso(from) ? `&start=${from}` : ""}${isValidIso(to) ? `&end=${to}` : ""}${dest ? `&destination=${encodeURIComponent(dest)}` : ""}${status ? `&status=${encodeURIComponent(status)}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                href={`/api/reports/export?category=${mod.key}${isValidIso(from) ? `&start=${from}` : ""}${isValidIso(to) ? `&end=${to}` : ""}${dest ? `&destination=${encodeURIComponent(dest)}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                 prefetch={false}
               >
                 <Download className="h-4 w-4" /> Export CSV
               </Link>
             )}
-            {(canWrite(admin.role) || verifier) && MODULE_IMPORT_TYPE[mod.key] && (
+            {(canWrite(admin.role) || admin.role === "admin") && MODULE_IMPORT_TYPE[mod.key] && (
               <Link className={btn.secondary} href={`/import-csv?type=${MODULE_IMPORT_TYPE[mod.key]}`}>
                 <FileUp className="h-4 w-4" /> Import CSV
               </Link>
             )}
-            {writable && canWrite(admin.role) && (
+            {/* Tourism records come in through CSV import or the API; only destinations are added here */}
+            {changeable && writable && (
               <Link className={btn.primary} href={`/data/${mod.key}/new`}>
                 <Plus className="h-4 w-4" /> Add {mod.singular}
               </Link>
@@ -195,19 +192,13 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
               ))}
             </select>
           )}
-          {mod.hasVerification && (
-            <select name="status" defaultValue={status ?? ""} aria-label="Verification status" className={input}>
-              <option value="">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="verified">Verified</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          )}
           <div className="flex items-center gap-3 lg:col-span-6">
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input type="checkbox" name="archived" value="1" defaultChecked={showArchived} className="h-4 w-4 rounded border-slate-300" />
-              Show archived records only
-            </label>
+            {changeable && (
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" name="archived" value="1" defaultChecked={showArchived} className="h-4 w-4 rounded border-slate-300" />
+                Show archived records only
+              </label>
+            )}
             <div className="ml-auto flex gap-2">
               <Link href={`/data/${mod.key}`} className={btn.secondary}>
                 Reset
@@ -221,7 +212,7 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
 
         {rows.length === 0 ? (
           <EmptyState title={showArchived ? "No archived records" : "No records found"}>
-            {q || from || to || status || dest ? "Try changing the filters." : `No ${mod.singular}s have been recorded yet.`}
+            {q || from || to || dest ? "Try changing the filters." : `No ${mod.singular}s have been recorded yet.`}
           </EmptyState>
         ) : (
           <Table>
@@ -233,9 +224,8 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                   </th>
                 ))}
                 {mod.key === "arrivals" && <th className={th}>Total</th>}
-                {mod.hasVerification && <th className={th}>Review</th>}
                 {mod.hasDestination && <th className={th}>Source</th>}
-                <th className={th + " no-print"}>Actions</th>
+                {changeable && writable && <th className={th + " no-print"}>Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -252,29 +242,14 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                     </td>
                   ))}
                   {mod.key === "arrivals" && <td className={td + " font-medium"}>{num(Number(r.total_count))}</td>}
-                  {mod.hasVerification && (
-                    <td className={td}>
-                      <StatusBadge value={String(r.verification_status)} />
-                      {r.verification_note ? (
-                        <p className="mt-1 max-w-[180px] text-[11px] text-slate-500">{String(r.verification_note)}</p>
-                      ) : null}
-                    </td>
-                  )}
                   {mod.hasDestination && (
                     <td className={td + " text-xs text-slate-500"}>{(r.source as { name: string } | null)?.name ?? "—"}</td>
                   )}
-                  <td className={td + " no-print"}>
-                    <RowActions
-                      moduleKey={mod.key}
-                      id={String(r.id)}
-                      archived={Boolean(r.archived_at)}
-                      status={r.verification_status as string | undefined}
-                      canWrite={writable}
-                      canVerify={verifier}
-                      hasVerification={mod.hasVerification}
-                      returnTo={currentUrl}
-                    />
-                  </td>
+                  {changeable && writable && (
+                    <td className={td + " no-print"}>
+                      <RowActions moduleKey={mod.key} id={String(r.id)} archived={Boolean(r.archived_at)} canWrite />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -287,9 +262,7 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
                     </td>
                   ))}
                   {mod.key === "arrivals" && <td className={td + " font-bold text-slate-900"}>{num(totals.total_count)}</td>}
-                  {mod.hasVerification && <td className={td} />}
                   {mod.hasDestination && <td className={td} />}
-                  <td className={td + " no-print"} />
                 </tr>
               </tfoot>
             )}
@@ -298,8 +271,8 @@ export default async function ModuleListPage({ params, searchParams }: PageProps
         <Pagination page={page} pageSize={PAGE_SIZE} total={count ?? 0} makeHref={(p) => qs({ page: String(p) })} />
         {totals && (
           <HowComputed title="How is the Total row computed?">
-            <p>The Total row covers <strong>every record that matches the current filters</strong>, on all pages, not only the rows shown here. Use the filters to total a date range, destination or review status.</p>
-            <p>Visitors, pesos, jobs, respondents, participants and kilograms are added up. Ratings on a 1–5 scale are shown as an average (marked &ldquo;avg&rdquo;); visitor satisfaction is weighted by the number of respondents.</p>
+            <p>The Total row covers <strong>every record that matches the current filters</strong>, on all pages, not only the rows shown here. Use the filters to total a date range or destination.</p>
+            <p>Visitors, pesos, jobs, respondents and participants are added up. Ratings on a 1–5 scale are shown as an average (marked &ldquo;avg&rdquo;); visitor satisfaction is weighted by the number of respondents.</p>
           </HowComputed>
         )}
       </Card>

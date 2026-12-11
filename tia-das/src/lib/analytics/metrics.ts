@@ -105,7 +105,7 @@ export function summarize(d: AnalyticsData, prevRevenue: number | null = null): 
     verificationRate === null ? null : verificationRate * 100,
     complianceRate === null ? null : complianceRate * 100,
   ]);
-  const overall = avg([economicIndex, socialIndex, environmentalIndex, governanceIndex]);
+  const overall = avg([economicIndex, socialIndex, governanceIndex]);
 
   const demoRecords =
     A.reduce((s, r) => s + r.demoRecords, 0) + E.reduce((s, r) => s + r.demoRecords, 0) +
@@ -166,7 +166,6 @@ export function summarize(d: AnalyticsData, prevRevenue: number | null = null): 
 export const INDEX_METHODOLOGY = [
   { name: "Economic index", formula: "50 + ½ × % change in tourism revenue vs. the previous equal-length period (0–100). 50 = no change." },
   { name: "Social index", formula: "Respondent-weighted visitor satisfaction rescaled from 1–5 to 0–100." },
-  { name: "Environmental (sustainability) index", formula: "Average of available: waste diversion rate (50% = 100), cleanliness score (1–5 → 0–100), waste-collection compliance %, share of 'good' water-quality results." },
   { name: "Governance index", formula: "Average of: share of records verified, and governance indicator compliance (compliant = 1, partial = ½)." },
   { name: "Overall tourism performance", formula: "Average of the available dimension indices. Missing dimensions are excluded, never assumed." },
 ];

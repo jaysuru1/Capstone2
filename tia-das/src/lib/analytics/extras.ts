@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addMonths, bucketLabel, bucketRange, truncate } from "@/lib/period";
 
 /**
- * Read-only helpers for the dashboard extras (pending badges, reporting
+ * Read-only helpers for the dashboard extras (reporting
  * completeness, seasonality) and the destination profile page.
  * Same rules as the analytics functions: archived and rejected records
  * are left out. Every query runs under the signed-in user's RLS.
@@ -30,43 +30,6 @@ const n = (v: unknown): number | null => {
   const x = Number(v);
   return Number.isFinite(x) ? x : null;
 };
-
-/* ------------------------------------------------------------------ */
-/* Pending verification counts (sidebar badges)                        */
-/* ------------------------------------------------------------------ */
-
-const PENDING_TABLES = [
-  { table: "tourist_arrivals", href: "/data/arrivals" },
-  { table: "economic_records", href: "/data/economic" },
-  { table: "social_records", href: "/data/social" },
-  { table: "environmental_records", href: "/data/environmental" },
-  { table: "governance_indicators", href: "/data/governance-indicators" },
-] as const;
-
-/** Pending records per sidebar link; "/governance" holds the total.
- *  Never throws: on any error the badges are simply not shown. */
-export const getPendingCounts = cache(async (): Promise<Record<string, number>> => {
-  try {
-    const supabase = await createClient();
-    const results = await Promise.all(
-      PENDING_TABLES.map((t) =>
-        supabase.from(t.table).select("id", { count: "exact", head: true })
-          .eq("verification_status", "pending").is("archived_at", null),
-      ),
-    );
-    const out: Record<string, number> = {};
-    let total = 0;
-    results.forEach((r, i) => {
-      if (r.error || r.count == null) return;
-      out[PENDING_TABLES[i].href] = r.count;
-      total += r.count;
-    });
-    out["/governance"] = total;
-    return out;
-  } catch {
-    return {};
-  }
-});
 
 /* ------------------------------------------------------------------ */
 /* Arrivals overview: reporting completeness + seasonality heatmap     */

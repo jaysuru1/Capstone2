@@ -29,13 +29,13 @@ const ROLES: { code: RoleCode; icon: ReactNode; can: string[]; cannot: string[] 
   {
     code: "encoder",
     icon: <FilePen className="h-5 w-5" />,
-    can: ["Add, edit, archive and restore tourism records", "View every dashboard, report and forecast", "Export data to CSV"],
-    cannot: ["Verify or reject records", "Manage accounts or data sources"],
+    can: ["Import subsystem CSV files", "View every dashboard, report and forecast", "Export data to CSV"],
+    cannot: ["Manage accounts or data sources"],
   },
   {
     code: "admin",
     icon: <ShieldCheck className="h-5 w-5" />,
-    can: ["Verify or reject submitted records", "Create and deactivate accounts", "Manage destinations, data sources and API keys", "Read the audit logs"],
+    can: ["Import subsystem CSV files", "Create and deactivate accounts", "Manage destinations, data sources and API keys", "Read the audit logs"],
     cannot: ["Add or edit records (this keeps entry and approval separate)"],
   },
   {
@@ -77,20 +77,15 @@ export default async function GuidePage() {
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Card title="Data Encoder: recording data" subtitle="From the field report to the system">
           <Steps items={[
-            <>Open the module for the data you have: <L href="/data/arrivals">Tourist Arrivals</L>, <L href="/data/economic">Economic Impact</L>, <L href="/data/social">Social Impact</L> or <L href="/data/environmental">Environmental Impact</L>.</>,
-            <>Click the <strong>Add</strong> button at the top right, fill in the form and save. Required fields are marked; the system rejects future dates and impossible values.</>,
-            <>Have many rows from a subsystem&apos;s spreadsheet? Use <L href="/import-csv">Import CSV</L>: download the template, upload the file, check it, then import the ready rows.</>,
-            <>The record is saved as <Badge tone="amber">Pending</Badge> until the Tourism Administrator reviews it. Pending records already appear in dashboards so trends stay current.</>,
-            <>If a record is <Badge tone="red">Rejected</Badge>, read the reason under its status, correct it with <strong>Edit</strong> and it returns to Pending for another review.</>,
-            <>Records are never deleted. Use <strong>Archive</strong> (with a reason) for entries made by mistake; they can be restored.</>,
+            <>Open <L href="/data/arrivals">Tourist Arrivals</L>, <L href="/data/economic">Economic Impact</L> or <L href="/data/social">Social Impact</L> to see the records already in the system.</>,
+            <>Records come from the CONNECT-DAET subsystems. Use <L href="/import-csv">Import CSV</L>: drop in the subsystem&apos;s CSV file, check it, then import the ready rows. The system rejects future dates and impossible values.</>,
+            <>Imported records appear in the dashboards and reports right away. Check the file before importing: records cannot be edited or deleted afterwards.</>,
           ]} />
         </Card>
 
         <Card title="Tourism Administrator: reviewing data" subtitle="Keeping the figures trustworthy">
           <Steps items={[
-            <>Subsystem data that arrives as a spreadsheet can be brought in with <L href="/import-csv">Import CSV</L>. Imported rows are pending like any other record.</>,
-            <>Yellow numbers in the sidebar show how many records are waiting for review in each module. <L href="/governance">Governance</L> shows the total and the verification queue.</>,
-            <>Open a module, filter by <strong>Pending</strong>, check each record against its source document, then click <strong>Verify</strong> or <strong>Reject</strong> (a reason is required to reject).</>,
+            <>Subsystem data that arrives as a spreadsheet can be brought in with <L href="/import-csv">Import CSV</L>: drop the file in, check it, and import. Every upload is listed in <L href="/import-logs">Import Logs</L>.</>,
             <>Use the <strong>Reporting completeness</strong> panel on the <L href="/dashboard">Dashboard</L> to see which destinations have not submitted arrivals this month and follow them up.</>,
             <>Manage accounts in <L href="/admins">Administrator Management</L>, destinations and data sources in <L href="/destinations">Destinations</L> and <L href="/data-sources">Data Sources</L>.</>,
             <>Every change is recorded in the <L href="/audit-logs">Audit Logs</L>, which cannot be edited by anyone.</>,
@@ -99,9 +94,9 @@ export default async function GuidePage() {
 
         <Card title="Analyzing tourism impact" subtitle="For every role">
           <Steps items={[
-            <>The <L href="/dashboard">Dashboard</L> summarizes arrivals, revenue, employment, satisfaction and environmental indicators. Change the period at the top; each figure is compared with the previous period of the same length.</>,
+            <>The <L href="/dashboard">Dashboard</L> summarizes arrivals, revenue, employment and satisfaction. Change the period at the top; each figure is compared with the previous period of the same length.</>,
             <>The <strong>Seasonality heatmap</strong> on the Dashboard shows busy and quiet months per destination; darker means more visitors.</>,
-            <><L href="/destinations">Destinations</L> gives each site its own profile: arrivals, spending, satisfaction and waste for the last 12 months.</>,
+            <><L href="/destinations">Destinations</L> gives each site its own profile: arrivals, spending and satisfaction for the last 12 months.</>,
             <><L href="/forecasting">Forecasting</L> projects the next months from past data. It needs at least 6 complete months and is a planning aid, not a promise.</>,
             <><L href="/ai-analytics">AI Analytics</L> writes a narrative analysis with recommendations from aggregated figures only. Rule-based insights are always available, even without AI.</>,
             <>Look for <strong>&ldquo;How is this computed?&rdquo;</strong> under charts and tables for the exact formula behind a number.</>,
@@ -110,7 +105,7 @@ export default async function GuidePage() {
 
         <Card title="Reports and exports" subtitle="Sharing results with the LGU">
           <Steps items={[
-            <>Go to <L href="/reports">Reports</L>, choose a category (overall, arrivals, economic, social, environmental, governance or AI) and a date range, then click <strong>Generate report</strong>.</>,
+            <>Go to <L href="/reports">Reports</L>, choose a category (overall, arrivals, economic, social, governance or AI) and a date range, then click <strong>Generate report</strong>.</>,
             <>Click <strong>Print / Save as PDF</strong>. The printed report carries the Municipality of Daet / MTCAO heading and signature lines for <em>Prepared by</em>, <em>Reviewed and verified by</em> and <em>Noted by</em>.</>,
             <>Click <strong>Export CSV</strong> to open the data in Excel. Module tables can be exported the same way; the export follows your filters and includes a totals row.</>,
             <>If a report mentions <strong>demonstration records</strong>, those figures are sample data, not official statistics. A Tourism Administrator can archive them in <L href="/settings">Settings</L>.</>,
@@ -122,11 +117,10 @@ export default async function GuidePage() {
         <Card className="lg:col-span-2" title="Frequently asked questions">
           <dl className="space-y-3 text-sm">
             {[
-              ["Why is a figure on the Dashboard different from the verified total?", "Dashboards include pending records so they stay current. Rejected and archived records are always left out. The KPI cards show what share of arrivals comes from verified records."],
-              ["Why can't I see the Verify button?", "Only the Tourism Administrator verifies. Encoders submit, and the separation of duties is enforced by the database itself, not just hidden in the screen."],
-              ["Can I delete a wrong record?", "No. Archive it with a reason instead. This keeps a complete audit trail, which is required for government data."],
+              ["Which records are counted in the Dashboard?", "Every active record. Archived records are left out."],
+              ["Can I change or delete a saved record?", "No. Saved records are final, which keeps a complete audit trail for government data. Ask the Tourism Administrator if a wrong figure was saved."],
               ["Is any personal data stored?", "No. TIA-DAS stores aggregated counts per destination and date, never names or contact details of tourists."],
-              ["How do other CONNECT-DAET subsystems send data?", "Through the ingestion API using an API key issued in Data Sources. Imported records arrive as Pending and are listed in Import Logs."],
+              ["How do other CONNECT-DAET subsystems send data?", "Through the ingestion API using an API key issued in Data Sources. Imported records are listed in Import Logs."],
             ].map(([q, a]) => (
               <div key={q}>
                 <dt className="font-medium text-slate-800">{q}</dt>
@@ -138,7 +132,7 @@ export default async function GuidePage() {
         <Card title="Need help?">
           <div className="space-y-3 text-sm text-slate-600">
             <p className="flex gap-2"><LifeBuoy className="h-4 w-4 shrink-0 text-navy-800" /> Forgot your password or locked out? Ask the Tourism Administrator to check your account in Administrator Management.</p>
-            <p className="flex gap-2"><ClipboardCheck className="h-4 w-4 shrink-0 text-navy-800" /> Found wrong data? Encoders correct it with Edit; administrators can reject it with a reason.</p>
+            <p className="flex gap-2"><ClipboardCheck className="h-4 w-4 shrink-0 text-navy-800" /> Found wrong data? Tell the Tourism Administrator.</p>
             <p className="flex gap-2"><BookOpen className="h-4 w-4 shrink-0 text-navy-800" /> TIA-DAS is Subsystem 10 of CONNECT-DAET.ph, developed for the Municipal Tourism, Culture and Arts Office of Daet.</p>
           </div>
         </Card>

@@ -54,11 +54,11 @@ export function buildInsights(cur: Snapshot, prev: Snapshot, data: AnalyticsData
   for (const dst of data.destinations) {
     if (dst.pressure === null) continue;
     if (dst.pressure >= 0.85)
-      add({ id: `press-${dst.id}`, category: "environmental", severity: "critical", title: `High visitor pressure at ${dst.name}`,
+      add({ id: `press-${dst.id}`, category: "arrivals", severity: "critical", title: `High visitor pressure at ${dst.name}`,
         detail: `Average ${num(dst.avgDaily)} visitors/day = ${(dst.pressure * 100).toFixed(0)}% of the assessed daily capacity (${num(dst.capacity)}). Peak day: ${num(dst.peakDaily)}.`,
         recommendation: "Consider visitor flow management (time slots, alternative attractions), additional sanitation and waste services, and a carrying-capacity review." });
     else if (dst.pressure >= 0.7 || (dst.peakDaily !== null && dst.capacity !== null && dst.peakDaily > dst.capacity))
-      add({ id: `press-${dst.id}`, category: "environmental", severity: "warning", title: `Rising visitor pressure at ${dst.name}`,
+      add({ id: `press-${dst.id}`, category: "arrivals", severity: "warning", title: `Rising visitor pressure at ${dst.name}`,
         detail: `Average ${num(dst.avgDaily)} visitors/day (${(dst.pressure * 100).toFixed(0)}% of capacity ${num(dst.capacity)}); peak day ${num(dst.peakDaily)}.`,
         recommendation: "Monitor peak days and plan extra personnel and waste collection for weekends and holidays." });
   }
@@ -118,36 +118,6 @@ export function buildInsights(cur: Snapshot, prev: Snapshot, data: AnalyticsData
     else if (s >= 3.5)
       add({ id: "soc-ok", category: "social", severity: "positive", title: `Visitor satisfaction is ${s >= 4.2 ? "high" : "satisfactory"} (${s.toFixed(2)} / 5)`,
         detail: `Based on ${num(cur.social.respondents)} respondents.` });
-  }
-
-  // ---------------- Environmental ----------------
-  if (cur.environment.records === 0) {
-    add({ id: "env-missing", category: "data", severity: "warning", title: "No environmental records in this period",
-      detail: "Resource use and waste impacts cannot be assessed.",
-      recommendation: "Record waste, water and cleanliness monitoring results for each destination." });
-  } else {
-    const wpv = pctChange(cur.environment.wastePerVisitor, prev.environment.wastePerVisitor);
-    if (wpv !== null && wpv >= 10)
-      add({ id: "env-wpv", category: "environmental", severity: "warning", title: `Waste per visitor increased ${pct(wpv)}`,
-        detail: `${num(cur.environment.wastePerVisitor, 2)} kg per visitor vs. ${num(prev.environment.wastePerVisitor, 2)} kg previously.`,
-        recommendation: "Strengthen waste segregation, add bins and collection runs on peak days, and promote reusable containers among vendors." });
-    else if (wpv !== null && wpv <= -10)
-      add({ id: "env-wpv", category: "environmental", severity: "positive", title: `Waste per visitor decreased ${pct(wpv)}`,
-        detail: `${num(cur.environment.wastePerVisitor, 2)} kg per visitor.` });
-    const rr = cur.environment.recyclingRate;
-    if (rr !== null && rr < 0.25)
-      add({ id: "env-rr", category: "environmental", severity: "warning", title: `Low waste diversion rate (${(rr * 100).toFixed(1)}%)`,
-        detail: `${num(cur.environment.recycled)} kg recycled out of ${num(cur.environment.waste)} kg generated.`,
-        recommendation: "Coordinate with the MENRO on materials recovery, require segregation at establishments, and partner with junk shops/recyclers." });
-    const poor = data.env.reduce((s, r) => s + r.waterPoor, 0);
-    if (poor > 0)
-      add({ id: "env-water", category: "environmental", severity: "critical", title: `${poor} poor water-quality result(s) recorded`,
-        detail: "At least one monitoring result was rated poor in this period.",
-        recommendation: "Verify results with the sanitary inspector / DENR-EMB, issue advisories if needed, and trace possible pollution sources." });
-    if (cur.environment.cleanliness !== null && cur.environment.cleanliness < 3)
-      add({ id: "env-clean", category: "environmental", severity: "warning", title: `Low site cleanliness score (${cur.environment.cleanliness.toFixed(2)} / 5)`,
-        detail: "Average of cleanliness monitoring scores.",
-        recommendation: "Schedule clean-up drives with barangays and community groups, especially before peak season." });
   }
 
   // ---------------- Governance ----------------

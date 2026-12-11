@@ -88,13 +88,6 @@ export function validateModuleInput(mod: ModuleDef, form: FormData): { values: V
     const any = ["satisfaction_rating", "community_participants", "community_events", "cultural_activities", "feedback_summary", "observation"];
     if (any.every((m) => v[m] === null)) errors._form = "Enter at least one social indicator, feedback summary or observation.";
   }
-  if (mod.key === "environmental") {
-    if (v.waste_recycled_kg !== null && v.waste_kg !== null && Number(v.waste_recycled_kg) > Number(v.waste_kg)) {
-      errors.waste_recycled_kg = "Recycled waste cannot exceed total waste generated.";
-    }
-    const any = ["waste_kg", "waste_recycled_kg", "waste_collection_compliance", "water_m3", "electricity_kwh", "water_quality", "cleanliness_score", "observation"];
-    if (any.every((m) => v[m] === null)) errors._form = "Enter at least one environmental indicator or observation.";
-  }
   if (mod.key === "destinations" && v.slug && !/^[a-z0-9-]{2,60}$/.test(String(v.slug))) {
     errors.slug = "Use 2–60 lowercase letters, numbers or dashes.";
   }

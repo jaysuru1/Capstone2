@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Banknote, CalendarDays, Globe2, Leaf, MapPin, Smile, Users } from "lucide-react";
+import { ArrowLeft, Banknote, CalendarDays, Globe2, MapPin, Smile, Users } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, todayManila } from "@/lib/period";
 import { getDestinationProfile } from "@/lib/analytics/extras";
 import { humanize, num, pesoCompact } from "@/lib/format";
-import { Alert, Card, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/ui";
+import { Alert, Card, PageHeader, Table, btn, td, th } from "@/components/ui";
 import { KpiCard } from "@/components/KpiCard";
 import { HowComputed } from "@/components/HowComputed";
 import { PrintButton } from "@/components/PrintButton";
@@ -25,10 +25,8 @@ export default async function DestinationProfilePage({ params }: { params: Promi
 
   const { destination: d, totals: t, rows } = profile;
   const foreignShare = t.total > 0 ? (t.foreign / t.total) * 100 : null;
-  const diversion = t.waste && t.waste > 0 && t.recycled !== null ? (t.recycled / t.waste) * 100 : null;
   const capacityUse = d.daily_capacity && t.avgDaily !== null ? (t.avgDaily / d.daily_capacity) * 100 : null;
   const hasEconomic = rows.some((r) => r.spending !== null || r.revenue !== null);
-  const hasEnv = rows.some((r) => r.waste !== null || r.recycled !== null);
   const hasSocial = rows.some((r) => r.satisfaction !== null);
 
   return (
@@ -64,10 +62,6 @@ export default async function DestinationProfilePage({ params }: { params: Promi
           sub={t.spending !== null ? `Visitor spending ${pesoCompact(t.spending)}` : "No economic records for this destination"} />
         <KpiCard label="Visitor satisfaction" value={t.satisfaction !== null ? `${t.satisfaction.toFixed(2)} / 5` : "—"} icon={<Smile className="h-4 w-4" />} accent="emerald"
           sub={`${num(t.respondents)} respondents${t.participants !== null ? ` · ${num(t.participants)} community participants` : ""}`} />
-        <KpiCard label="Waste generated (12 months)" value={t.waste !== null ? `${num(t.waste)} kg` : "—"} icon={<Leaf className="h-4 w-4" />} accent="amber"
-          sub={diversion !== null ? `${diversion.toFixed(1)}% recycled / diverted` : "No environmental records"} />
-        <KpiCard label="Site cleanliness" value={t.cleanliness !== null ? `${t.cleanliness.toFixed(2)} / 5` : "—"} icon={<Leaf className="h-4 w-4" />} accent="teal"
-          sub="Average score of inspections" />
       </section>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
@@ -88,22 +82,16 @@ export default async function DestinationProfilePage({ params }: { params: Promi
             { key: "satisfaction", label: "Satisfaction", color: COLORS.teal, type: "line" },
           ]} emptyMessage={hasSocial ? undefined : "No satisfaction ratings for this destination."} />
         </Card>
-        <Card title="Waste management" subtitle="Waste generated and recycled (kg) per month">
-          <TimeSeriesChart data={rows} format="kg" series={[
-            { key: "waste", label: "Waste generated", color: COLORS.amber, type: "bar" },
-            { key: "recycled", label: "Recycled / diverted", color: COLORS.teal, type: "bar" },
-          ]} emptyMessage={hasEnv ? undefined : "No environmental records for this destination."} />
-        </Card>
       </div>
 
-      <Card className="mt-6" title="Latest arrival records" subtitle="Most recent entries for this destination, all review statuses"
+      <Card className="mt-6" title="Latest arrival records" subtitle="Most recent entries for this destination"
         actions={<Link href={`/data/arrivals?destination=${d.id}`} className={btn.small}>Open in Tourist Arrivals →</Link>}>
         {profile.recent.length === 0 ? (
           <p className="text-sm text-slate-500">No arrival records yet.</p>
         ) : (
           <Table>
             <thead>
-              <tr><th className={th}>Reporting date</th><th className={th}>Local</th><th className={th}>Foreign</th><th className={th}>Total</th><th className={th}>Review</th></tr>
+              <tr><th className={th}>Reporting date</th><th className={th}>Local</th><th className={th}>Foreign</th><th className={th}>Total</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {profile.recent.map((r) => (
@@ -112,17 +100,16 @@ export default async function DestinationProfilePage({ params }: { params: Promi
                   <td className={td}>{num(r.local_count)}</td>
                   <td className={td}>{num(r.foreign_count)}</td>
                   <td className={td + " font-medium"}>{num(r.total_count)}</td>
-                  <td className={td}><StatusBadge value={r.verification_status} /></td>
                 </tr>
               ))}
             </tbody>
           </Table>
         )}
         <HowComputed>
-          <p>All figures cover the last 12 months up to today and leave out archived and rejected records; records still pending review are included.</p>
+          <p>All figures cover the last 12 months up to today and leave out archived records.</p>
           <p><strong>Average per reporting day</strong> = total arrivals ÷ number of days with at least one arrival record. <strong>Capacity use</strong> compares that average with the destination&apos;s daily capacity.</p>
-          <p><strong>Satisfaction</strong> is weighted by the number of respondents, so a survey of 200 people counts more than one of 10. <strong>Cleanliness</strong> is the simple average of inspection scores.</p>
-          <p>Economic, social and environmental records entered as municipality-wide (no destination) are not counted here; they appear on the Dashboard.</p>
+          <p><strong>Satisfaction</strong> is weighted by the number of respondents, so a survey of 200 people counts more than one of 10.</p>
+          <p>Economic and social records entered as municipality-wide (no destination) are not counted here; they appear on the Dashboard.</p>
         </HowComputed>
       </Card>
     </>

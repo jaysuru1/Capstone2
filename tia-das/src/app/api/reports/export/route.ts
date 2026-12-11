@@ -16,7 +16,7 @@ const PAGE = 1000;
 
 /**
  * CSV export of records or report summaries.
- *   ?category=arrivals|economic|social|environmental|governance-indicators  → raw records
+ *   ?category=arrivals|economic|social|governance-indicators  → raw records
  *   ?category=summary                                                       → per-bucket summary
  *   &start=YYYY-MM-DD&end=YYYY-MM-DD
  *   Records only, same filters as the list page: &destination=<id> &status=pending|verified|rejected &q=<text>
@@ -41,8 +41,7 @@ export async function GET(req: NextRequest) {
     const period = resolvePeriod({ period: "custom", start, end, grain: sp.get("grain") ?? undefined });
     const { rows, snap } = await getPeriodAnalytics(period);
     const cols = ["bucket", "label", "arrivals", "local", "foreign", "revenue", "revenueDocumented", "revenueEstimated", "spending",
-      "jobsDirect", "jobsIndirect", "satisfaction", "respondents", "participants", "waste", "recycled", "recyclingRate",
-      "wastePerVisitor", "cleanliness", "water", "electricity"];
+      "jobsDirect", "jobsIndirect", "satisfaction", "respondents", "participants"];
     // Whole-period figures, the same numbers as the report and dashboard
     const t: Record<string, number | null> = {
       arrivals: snap.arrivals.total, local: snap.arrivals.local, foreign: snap.arrivals.foreign,
@@ -50,13 +49,9 @@ export async function GET(req: NextRequest) {
       revenueEstimated: snap.economic.revenueEstimated, spending: snap.economic.spending,
       jobsDirect: snap.economic.jobsDirect, jobsIndirect: snap.economic.jobsIndirect,
       satisfaction: snap.social.satisfaction, respondents: snap.social.respondents, participants: snap.social.participants,
-      waste: snap.environment.waste, recycled: snap.environment.recycled,
-      recyclingRate: snap.environment.recyclingRate !== null ? snap.environment.recyclingRate * 100 : null,
-      wastePerVisitor: snap.environment.wastePerVisitor, cleanliness: snap.environment.cleanliness,
-      water: snap.environment.water, electricity: snap.environment.electricity,
     };
     const totalRow = cols.map((c) =>
-      c === "bucket" ? "TOTAL" : c === "label" ? `${period.start} to ${period.end} (jobs = latest month; satisfaction, rates and cleanliness = period averages)` : totalForCsv(t[c]),
+      c === "bucket" ? "TOTAL" : c === "label" ? `${period.start} to ${period.end} (jobs = latest month; satisfaction = period average)` : totalForCsv(t[c]),
     );
     csv = toCsv(cols, [...rows.map((r) => cols.map((c) => r[c])), totalRow]);
     name = `tiadas-summary-${period.start}-to-${period.end}.csv`;

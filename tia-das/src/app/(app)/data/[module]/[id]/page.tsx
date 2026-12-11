@@ -7,14 +7,15 @@ import { getModule } from "@/lib/modules/definitions";
 import { getDestinationOptions, getSourceOptions } from "@/lib/lookups";
 import { todayManila } from "@/lib/period";
 import { dateTime } from "@/lib/format";
-import { Alert, Card, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, Card, PageHeader } from "@/components/ui";
 import { RecordForm } from "@/components/records/RecordForm";
 import { saveRecord } from "../../actions";
 
 export default async function EditRecordPage({ params }: PageProps<"/data/[module]/[id]">) {
   const { module, id } = await params;
   const mod = getModule(module);
-  if (!mod || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  // Tourism records cannot be edited; only destinations can
+  if (!mod || mod.key !== "destinations" || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   await requireAdmin(mod.writeRoles);
 
   const supabase = await createClient();
@@ -31,7 +32,6 @@ export default async function EditRecordPage({ params }: PageProps<"/data/[modul
         title={`Edit ${mod.singular}`}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            {mod.hasVerification && <StatusBadge value={row.verification_status} />}
             <span className="text-xs text-slate-500">
               Created {dateTime(row.created_at)} · Last updated {dateTime(row.updated_at)}
             </span>
@@ -43,12 +43,7 @@ export default async function EditRecordPage({ params }: PageProps<"/data/[modul
           <Alert tone="warning" title="This record is archived">
             Archived records are read-only. Restore it from the archived list to edit.
           </Alert>
-        ) : (
-          mod.hasVerification &&
-          row.verification_status !== "pending" && (
-            <Alert tone="info">Saving changes returns this record to pending review so an administrator can re-verify it.</Alert>
-          )
-        )}
+        ) : null}
         {!row.archived_at && (
           <Card>
             <RecordForm

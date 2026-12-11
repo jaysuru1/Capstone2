@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, Banknote, Briefcase, Gauge, Globe2, Leaf, MapPin, Smile, Users } from "lucide-react";
+import { Activity, Banknote, Briefcase, Gauge, Globe2, MapPin, Smile, Users } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { resolvePeriod, todayManila } from "@/lib/period";
 import { getPeriodAnalytics } from "@/lib/analytics";
@@ -32,7 +32,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const indexRows = [
     { label: "Economic", current: idx.economic, previous: pidx.economic },
     { label: "Social", current: idx.social, previous: pidx.social },
-    { label: "Environmental", current: idx.environmental, previous: pidx.environmental },
     { label: "Governance", current: idx.governance, previous: pidx.governance },
     { label: "Overall", current: idx.overall, previous: pidx.overall },
   ];
@@ -75,10 +74,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           icon={<Smile className="h-4 w-4" />} accent="emerald"
           change={pctChange(snap.social.satisfaction, prevSnap.social.satisfaction)}
           sub={`${num(snap.social.respondents)} respondents`} />
-        <KpiCard label="Environmental sustainability" value={idx.environmental !== null ? `${idx.environmental} / 100` : "—"}
-          icon={<Leaf className="h-4 w-4" />} accent="teal"
-          change={pctChange(idx.environmental, pidx.environmental)}
-          sub={snap.environment.recyclingRate !== null ? `Waste diversion ${(snap.environment.recyclingRate * 100).toFixed(1)}%` : "No environmental data"} />
+        <KpiCard label="Community participants" value={num(snap.social.participants)}
+          icon={<Users className="h-4 w-4" />} accent="teal"
+          change={pctChange(snap.social.participants, prevSnap.social.participants)}
+          sub={`${num(snap.social.events)} community events`} />
         <KpiCard label="Overall tourism performance" value={idx.overall !== null ? `${idx.overall} / 100` : "—"}
           icon={<Gauge className="h-4 w-4" />} accent="navy"
           change={pctChange(idx.overall, pidx.overall)}
@@ -106,13 +105,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <TimeSeriesChart data={rows} series={[
             { key: "jobsDirect", label: "Direct jobs", color: COLORS.navy, type: "bar", stack: "j" },
             { key: "jobsIndirect", label: "Indirect jobs", color: COLORS.sky, type: "bar", stack: "j" },
-          ]} />
-        </Card>
-        <Card title="Environmental indicator trends" subtitle="Waste generated (kg) and diversion rate (%)">
-          <TimeSeriesChart data={rows} format="kg" rightFormat="percent" series={[
-            { key: "waste", label: "Waste generated", color: COLORS.amber, type: "bar" },
-            { key: "recycled", label: "Waste recycled", color: COLORS.teal, type: "bar" },
-            { key: "recyclingRate", label: "Diversion rate", color: COLORS.navy, type: "line", axis: "right" },
           ]} />
         </Card>
         <Card title="Visitor satisfaction statistics" subtitle="Weighted rating (1–5) and number of respondents">
@@ -151,9 +143,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               ["Arrival records", snap.arrivals.records],
               ["Economic records", snap.economic.records],
               ["Social records", snap.social.records],
-              ["Environmental records", snap.environment.records],
-              ["Verified (all types)", snap.governance.verified],
-              ["Pending verification", snap.governance.pending],
               ["Subsystem imports accepted", snap.governance.imports.accepted ?? 0],
             ].map(([k, v]) => (
               <div key={String(k)} className="flex justify-between border-b border-slate-100 pb-1.5">
@@ -163,7 +152,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             ))}
           </dl>
           <Link href="/governance" className={btn.secondary + " mt-4 w-full"}>
-            <Activity className="h-4 w-4" /> Open verification queue
+            <Activity className="h-4 w-4" /> Open governance
           </Link>
         </Card>
       </div>

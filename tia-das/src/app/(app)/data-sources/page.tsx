@@ -105,7 +105,7 @@ export default async function DataSourcesPage() {
           <div className="space-y-3 text-sm text-slate-700">
             <p><strong>Endpoint:</strong> <code className="break-all">POST {endpoint}</code></p>
             <p><strong>Authentication:</strong> <code>Authorization: Bearer &lt;API key&gt;</code> (one key per source; generate above).</p>
-            <p><strong>Event types:</strong> <code>tourist_arrivals</code>, <code>economic_activity</code>, <code>visitor_feedback</code>, <code>community_activity</code>, <code>environmental_reading</code>.</p>
+            <p><strong>Event types:</strong> <code>tourist_arrivals</code>, <code>economic_activity</code>, <code>visitor_feedback</code>, <code>community_activity</code>.</p>
             <p>Each event needs a unique <code>event_id</code> per source. Re-sent events are reported as <em>duplicate</em> and ignored. Accepted events are stored as <em>pending</em> records for verification. Unknown fields are rejected.</p>
             <pre className="max-h-72 overflow-auto rounded-lg bg-slate-900 p-3 text-[11px] leading-relaxed text-slate-100">{`curl -X POST ${endpoint} \\
   -H "Authorization: Bearer tiadas_xxx" \\

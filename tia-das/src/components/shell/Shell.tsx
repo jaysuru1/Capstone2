@@ -4,7 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  LayoutDashboard, Users, Banknote, HeartHandshake, Leaf, Landmark, Sparkles, TrendingUp,
+  LayoutDashboard, Users, Banknote, HeartHandshake, Landmark, Sparkles, TrendingUp,
   FileBarChart, Database, Inbox, ShieldCheck, ScrollText, Settings, LogOut, Menu, X,
   PanelLeftClose, PanelLeftOpen, MapPin, BookOpen, FileUp,
 } from "lucide-react";
@@ -18,7 +18,6 @@ const NAV: NavItem[] = [
   { href: "/data/arrivals", label: "Tourist Arrivals", icon: Users },
   { href: "/data/economic", label: "Economic Impact", icon: Banknote },
   { href: "/data/social", label: "Social Impact", icon: HeartHandshake },
-  { href: "/data/environmental", label: "Environmental Impact", icon: Leaf },
   { href: "/destinations", label: "Destinations", icon: MapPin },
   { href: "/governance", label: "Governance", icon: Landmark },
   { href: "/ai-analytics", label: "AI Analytics", icon: Sparkles },
@@ -36,11 +35,8 @@ const NAV: NavItem[] = [
 export function Shell({
   children,
   user,
-  badges = {},
 }: {
   children: ReactNode;
-  /** Pending-review counts keyed by nav href */
-  badges?: Record<string, number>;
   user: { name: string; email: string; roleLabel: string; role: RoleCode };
 }) {
   const pathname = usePathname();
@@ -87,15 +83,6 @@ export function Shell({
         >
           <Icon className={`h-4.5 w-4.5 shrink-0 ${isActive(href) ? "text-sky-brand" : ""}`} aria-hidden />
           {!compact && <span className="truncate">{label}</span>}
-          {(badges[href] ?? 0) > 0 && (
-            compact ? (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400" aria-label={`${badges[href]} pending review`} />
-            ) : (
-              <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-navy-900" title={`${badges[href]} pending review`}>
-                {badges[href] > 99 ? "99+" : badges[href]}
-              </span>
-            )
-          )}
           {!compact && <PendingDot />}
         </Link>
       ))}

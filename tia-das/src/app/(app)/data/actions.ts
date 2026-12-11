@@ -12,6 +12,9 @@ export type FormState = { errors?: FieldErrors; message?: string; values?: Recor
 const echo = (form: FormData) =>
   Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
 
+/** Tourism records cannot be added, edited or archived here (they come in through CSV import or the API); only destinations (setup data) can. */
+const canChange = (moduleKey: string) => moduleKey === "destinations";
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function revalidateAll(moduleKey: string) {
@@ -27,6 +30,7 @@ export async function saveRecord(moduleKey: string, id: string | null, _prev: Fo
   const mod = getModule(moduleKey);
   if (!mod) return { message: "Unknown module." };
   if (id && !UUID_RE.test(id)) return { message: "Invalid record." };
+  if (!canChange(mod.key)) return { message: "Records are added through Import CSV or the subsystem API." };
 
   const admin = await checkAdmin(mod.writeRoles);
   if (typeof admin === "string") return { message: admin };
@@ -56,7 +60,7 @@ export async function saveRecord(moduleKey: string, id: string | null, _prev: Fo
 
 export async function archiveRecord(moduleKey: string, id: string, form: FormData) {
   const mod = getModule(moduleKey);
-  if (!mod || !UUID_RE.test(id)) return;
+  if (!mod || !UUID_RE.test(id) || !canChange(mod.key)) return;
   const admin = await checkAdmin(mod.writeRoles);
   if (typeof admin === "string") redirect(`/data/${moduleKey}?error=${encodeURIComponent(admin)}`);
 
@@ -75,7 +79,7 @@ export async function archiveRecord(moduleKey: string, id: string, form: FormDat
 
 export async function restoreRecord(moduleKey: string, id: string) {
   const mod = getModule(moduleKey);
-  if (!mod || !UUID_RE.test(id)) return;
+  if (!mod || !UUID_RE.test(id) || !canChange(mod.key)) return;
   const admin = await checkAdmin(mod.writeRoles);
   if (typeof admin === "string") redirect(`/data/${moduleKey}?error=${encodeURIComponent(admin)}`);
 
@@ -85,33 +89,4 @@ export async function restoreRecord(moduleKey: string, id: string) {
   redirect(
     `/data/${moduleKey}?archived=1&${error ? "error=" + encodeURIComponent(friendlyDbError(error.message)) : "saved=restored"}`,
   );
-}
-
-/** Verify or reject a record (Tourism Administrator only; enforced in DB too). */
-export async function setVerification(
-  moduleKey: string,
-  id: string,
-  status: "verified" | "rejected" | "pending",
-  returnTo: string,
-  form: FormData,
-) {
-  const mod = getModule(moduleKey);
-  const back = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : `/data/${moduleKey}`;
-  const sep = back.includes("?") ? "&" : "?";
-  if (!mod || !mod.hasVerification || !UUID_RE.test(id)) return;
-  const admin = await checkAdmin(["admin"]);
-  if (typeof admin === "string") redirect(`${back}${sep}error=${encodeURIComponent(admin)}`);
-
-  const note = String(form.get("note") ?? "").trim().slice(0, 500) || null;
-  if (status === "rejected" && !note) {
-    redirect(`${back}${sep}error=${encodeURIComponent("Give a reason when rejecting a record.")}`);
-  }
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from(mod.table)
-    .update({ verification_status: status, verification_note: note })
-    .eq("id", id)
-    .is("archived_at", null);
-  revalidateAll(mod.key);
-  redirect(`${back}${sep}${error ? "error=" + encodeURIComponent(friendlyDbError(error.message)) : "saved=" + status}`);
 }

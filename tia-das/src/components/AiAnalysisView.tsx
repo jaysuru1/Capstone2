@@ -22,7 +22,7 @@ export function AiAnalysisView({ output }: { output: AiOutput }) {
       <section>
         <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Tourism impact analysis</h3>
         <div className="grid gap-3 md:grid-cols-2">
-          {(["economic", "social", "environmental", "governance"] as const).map((k) => (
+          {(["economic", "social", "governance"] as const).map((k) => (
             <div key={k} className="print-avoid rounded-lg border border-slate-200 bg-slate-50/60 p-3">
               <p className="mb-1 font-semibold capitalize text-navy-900">{k} impact</p>
               <p className="leading-relaxed text-slate-700">{output.impact_analysis[k]}</p>

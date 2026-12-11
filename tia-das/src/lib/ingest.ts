@@ -32,7 +32,6 @@ const isoDate = z
 const slug = z.string().regex(/^[a-z0-9-]{2,60}$/, "must be a destination code (slug)");
 const count = z.number().int().min(0).max(10_000_000);
 const money = z.number().min(0).max(1e13);
-const qty = z.number().min(0).max(1e12);
 const text = (max: number) =>
   z.string().trim().min(1).max(max).refine((s) => !containsPersonalIdentifier(s), "must not contain personal identifiers (emails, phone numbers)");
 
@@ -71,18 +70,6 @@ export const EVENT_SCHEMAS = {
     })
     .strict()
     .refine(atLeastOne(["community_participants", "community_events", "cultural_activities", "observation"]), "at least one indicator is required"),
-  environmental_reading: z
-    .object({
-      report_date: isoDate, destination: slug.optional(),
-      waste_kg: qty.optional(), waste_recycled_kg: qty.optional(), waste_collection_compliance: z.number().min(0).max(100).optional(),
-      water_m3: qty.optional(), electricity_kwh: qty.optional(), water_quality: z.enum(["good", "fair", "poor"]).optional(),
-      cleanliness_score: z.number().min(1).max(5).optional(), observation: text(2000).optional(),
-    })
-    .strict()
-    .refine((o) => o.waste_recycled_kg === undefined || o.waste_kg === undefined || o.waste_recycled_kg <= o.waste_kg,
-      "waste_recycled_kg cannot exceed waste_kg")
-    .refine(atLeastOne(["waste_kg", "waste_recycled_kg", "waste_collection_compliance", "water_m3", "electricity_kwh", "water_quality", "cleanliness_score", "observation"]),
-      "at least one indicator is required"),
 };
 export type EventType = keyof typeof EVENT_SCHEMAS;
 
@@ -100,7 +87,6 @@ export const EVENT_TABLE: Record<EventType, string> = {
   economic_activity: "economic_records",
   visitor_feedback: "social_records",
   community_activity: "social_records",
-  environmental_reading: "environmental_records",
 };
 
 export function zodMessage(e: z.ZodError): string {

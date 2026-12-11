@@ -1,0 +1,11 @@
+report_date,destination,satisfaction_rating,respondents,feedback_summary,event_id
+2026-10-05,bagasbas-beach,4.4,62,Visitors enjoyed surfing lessons; asked for more shaded rest areas.,sentiment-2026-10-05-bagasbas
+2026-10-12,rizal-monument,4.6,28,Appreciated the historical marker and guided talk; requested better lighting at night.,sentiment-2026-10-12-rizal
+2026-10-19,daet-public-market,3.8,45,Liked the local pineapple products; complaints about crowding and parking.,sentiment-2026-10-19-market
+2026-10-26,st-john-cathedral,4.7,33,Peaceful and well-kept; visitors asked for a schedule board for masses.,sentiment-2026-10-26-cathedral
+2026-11-02,provincial-capitol,4.2,51,Clean park grounds; suggested more benches and trash bins.,sentiment-2026-11-02-capitol
+2026-11-09,bagasbas-beach,4.1,74,Good waves and friendly guides; some concern about beach cleanliness after weekends.,sentiment-2026-11-09-bagasbas
+2026-11-16,rizal-monument,4.5,30,Positive on the museum tie-in; asked for printed brochures in English.,sentiment-2026-11-16-rizal
+2026-11-23,daet-public-market,3.9,48,Fresh food praised; requested clearer price tags for tourists.,sentiment-2026-11-23-market
+2026-11-30,,4.3,210,Municipality-wide survey: overall positive; top requests are signage and transport information.,sentiment-2026-11-30-municipality
+2026-12-07,provincial-capitol,4.6,88,Christmas lights display well received; asked for more food stalls.,sentiment-2026-12-07-capitol

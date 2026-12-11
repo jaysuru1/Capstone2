@@ -20,7 +20,7 @@ export default async function DestinationsPage() {
     <>
       <PageHeader
         title="Tourism Destinations"
-        description="Open a destination to see its own arrivals, economic, social and environmental figures for the last 12 months."
+        description="Open a destination to see its own arrivals, economic and social figures for the last 12 months."
         actions={canManageAdmins(admin.role) ? (
           <Link href="/data/destinations" className={btn.secondary}>
             <Settings2 className="h-4 w-4" /> Manage destinations

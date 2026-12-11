@@ -39,7 +39,6 @@ export type ModuleKey =
   | "arrivals"
   | "economic"
   | "social"
-  | "environmental"
   | "governance-indicators"
   | "destinations";
 
@@ -147,44 +146,6 @@ export const MODULES: Record<ModuleKey, ModuleDef> = {
       { name: "data_source_id", label: "Data source", type: "source" },
       { name: "feedback_summary", label: "Tourist feedback summary", type: "textarea", maxLength: 2000, wide: true },
       { name: "observation", label: "Social impact observations", type: "textarea", maxLength: 2000, wide: true },
-      { name: "notes", label: "Notes", type: "textarea", maxLength: 2000, wide: true },
-    ],
-  },
-  environmental: {
-    key: "environmental",
-    table: "environmental_records",
-    title: "Environmental Impact",
-    singular: "environmental record",
-    description:
-      "Resource consumption, waste generation and management, and environmental monitoring results at tourism sites.",
-    dateField: "report_date",
-    hasVerification: true,
-    hasDestination: true,
-    searchFields: ["observation", "notes"],
-    writeRoles: WRITE_ALL,
-    fields: [
-      { name: "report_date", label: "Reporting date", type: "date", required: true, list: true },
-      { name: "destination_id", label: "Destination (blank = municipality-wide)", type: "destination", list: true },
-      { name: "waste_kg", label: "Waste generated (kg)", type: "decimal", min: 0, step: "0.01", list: true, format: "number" },
-      { name: "waste_recycled_kg", label: "Waste recycled / diverted (kg)", type: "decimal", min: 0, step: "0.01", list: true, format: "number" },
-      { name: "waste_collection_compliance", label: "Waste collection compliance (%)", type: "decimal", min: 0, max: 100, step: "0.01", format: "percent" },
-      { name: "water_m3", label: "Water consumption (m³)", type: "decimal", min: 0, step: "0.01", format: "number" },
-      { name: "electricity_kwh", label: "Electricity consumption (kWh)", type: "decimal", min: 0, step: "0.01", format: "number" },
-      {
-        name: "water_quality",
-        label: "Water quality result",
-        type: "select",
-        list: true,
-        format: "badge",
-        options: [
-          { value: "good", label: "Good" },
-          { value: "fair", label: "Fair" },
-          { value: "poor", label: "Poor" },
-        ],
-      },
-      { name: "cleanliness_score", label: "Site cleanliness score (1–5)", type: "decimal", min: 1, max: 5, step: "0.01", list: true, format: "rating" },
-      { name: "data_source_id", label: "Data source", type: "source" },
-      { name: "observation", label: "Sustainability observations", type: "textarea", maxLength: 2000, wide: true },
       { name: "notes", label: "Notes", type: "textarea", maxLength: 2000, wide: true },
     ],
   },

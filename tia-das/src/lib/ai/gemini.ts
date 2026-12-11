@@ -10,7 +10,8 @@ export const AiOutputSchema = z.object({
   impact_analysis: z.object({
     economic: z.string(),
     social: z.string(),
-    environmental: z.string(),
+    /** Only in analyses saved before the environmental module was removed */
+    environmental: z.string().optional(),
     governance: z.string(),
   }),
   insights: z
@@ -46,17 +47,16 @@ const RESPONSE_SCHEMA = {
       properties: {
         economic: { type: "string" },
         social: { type: "string" },
-        environmental: { type: "string" },
         governance: { type: "string" },
       },
-      required: ["economic", "social", "environmental", "governance"],
+      required: ["economic", "social", "governance"],
     },
     insights: {
       type: "array",
       items: {
         type: "object",
         properties: {
-          category: { type: "string", enum: ["arrivals", "economic", "social", "environmental", "governance", "data"] },
+          category: { type: "string", enum: ["arrivals", "economic", "social", "governance", "data"] },
           trend: { type: "string", enum: ["increasing", "decreasing", "stable", "concern", "opportunity", "insufficient_data"] },
           statement: { type: "string" },
           evidence: { type: "string", description: "The exact figures from the input that support the statement." },
@@ -86,7 +86,7 @@ const SYSTEM_INSTRUCTION = `You are a tourism impact analyst assisting the Munic
 You receive ONLY aggregated statistics as JSON. Write a clear, professional assessment for municipal decision-makers.
 
 STRICT RULES:
-1. Use only figures present in the input. NEVER invent, estimate or extrapolate visitor counts, revenue, employment, or environmental measurements.
+1. Use only figures present in the input. NEVER invent, estimate or extrapolate visitor counts, revenue, or employment.
 2. When a value is null, zero records, or listed under data_completeness, say the data is missing or incomplete instead of guessing.
 3. Clearly distinguish documented revenue from estimated revenue, and verified records from pending ones.
 4. Do not present any projection as a confirmed result. Do not forecast numbers.

@@ -13,7 +13,6 @@ export const TOTALS: Partial<Record<string, Record<string, TotalSpec>>> = {
     respondents: { agg: "sum" },
     community_participants: { agg: "sum" },
   },
-  environmental: { waste_kg: { agg: "sum" }, waste_recycled_kg: { agg: "sum" }, cleanliness_score: { agg: "avg" } },
 };
 
 export type TotalsAccumulator = {

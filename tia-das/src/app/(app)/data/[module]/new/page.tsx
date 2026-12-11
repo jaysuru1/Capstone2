@@ -11,18 +11,12 @@ import { saveRecord } from "../../actions";
 
 export default async function NewRecordPage({ params }: PageProps<"/data/[module]/new">) {
   const mod = getModule((await params).module);
-  if (!mod) notFound();
+  // Tourism records come in through CSV import or the API; only destinations are added here
+  if (!mod || mod.key !== "destinations") notFound();
   await requireAdmin(mod.writeRoles);
   const [destinations, sources] = await Promise.all([getDestinationOptions(), getSourceOptions()]);
   const today = todayManila();
   const defaults: Record<string, unknown> = {};
-  if (mod.dateField === "report_date") defaults.report_date = today;
-  if (mod.key === "arrivals") {
-    defaults.local_count = 0;
-    defaults.foreign_count = 0;
-  }
-  if (mod.key === "economic") defaults.data_basis = "estimated";
-  if (mod.key === "governance-indicators") defaults.compliance_status = "not_assessed";
 
   return (
     <>

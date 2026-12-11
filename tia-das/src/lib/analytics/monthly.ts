@@ -10,7 +10,6 @@ export const FORECAST_METRICS = {
   arrivals_foreign: { label: "Foreign tourist arrivals", format: "number" as const, rpc: "fn_arrival_series", col: "foreign_count" },
   tourism_revenue: { label: "Tourism revenue (₱)", format: "peso" as const, rpc: "fn_economic_series", col: "tourism_revenue" },
   visitor_spending: { label: "Visitor spending (₱)", format: "peso" as const, rpc: "fn_economic_series", col: "visitor_spending" },
-  waste_kg: { label: "Waste generated (kg)", format: "kg" as const, rpc: "fn_environment_series", col: "waste_kg" },
 };
 export type ForecastMetric = keyof typeof FORECAST_METRICS;
 
